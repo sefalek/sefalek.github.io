@@ -54,7 +54,6 @@
     color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; }
   .row { display: flex; gap: 10px; }
   .row .ghost { min-width: 0; padding: 0 18px; }
-  .progress { margin: 4px 0 0; font-size: 12px; color: var(--mute); }
   .stars { font-size: 44px; letter-spacing: 6px; }
   .stars .on { color: var(--ink); } .stars .off { color: #dcdcdc; }
   .card h2 { margin: 0; font-size: 26px; }
@@ -93,7 +92,6 @@
         <button class="ghost" id="bDaily">Günlük bölüm</button>
         <button class="ghost" id="bSettings">Ayarlar</button>
       </div>
-      <p class="progress" id="progress"></p>
     </div>
 
     <div id="win" class="overlay card">
@@ -133,7 +131,7 @@
           <span><input type="number" id="sGoto" min="1" max="50000" value="1"> <button class="icon" id="bGoto" style="display:inline-grid;vertical-align:middle">→</button></span>
         </div>
       </div>
-      <p class="note">Sapan: topu geri çek, bırak. Fiske: parmağını atış yönünde hızla kaydır, hız gücü belirler.<br>1–10 elle tasarlandı; 11–50.000 tohumdan üretilip çözücüden geçiriliyor.</p>
+      <p class="note">Sapan: topu geri çek, bırak. Fiske: parmağını atış yönünde hızla kaydır, hız gücü belirler.</p>
       <button class="big" id="bClose">TAMAM</button>
     </div>
   </div>
@@ -573,8 +571,6 @@
     mode = 'menu'; $('hud').style.display = 'none'; $('hint').style.opacity = 0;
     var u = save.unlocked;
     $('playSub').textContent = 'BÖLÜM ' + u.toLocaleString('tr-TR');
-    var pct = ((u - 1) / C.MAX_LEVEL * 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    $('progress').textContent = '50.000 bölümün %' + pct + '’i tamamlandı';
     if (!intro) startIntro();
     if (intro.t >= 1.4) { intro.menuShown = true; show('menu'); } else show(null);
   }
