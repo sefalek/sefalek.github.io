@@ -29,6 +29,12 @@
   #hud .btns { display: flex; gap: 6px; pointer-events: auto; }
   .icon { width: 40px; height: 40px; border-radius: 20px; border: 1.5px solid var(--ink); background: var(--paper);
     font-size: 18px; line-height: 1; display: grid; place-items: center; color: var(--ink); cursor: pointer; padding: 0; }
+  #adPanel { background: #111; color: #fff; justify-content: center; text-align: center; z-index: 5; }
+  #adPanel .adbox { width: min(100%, 300px); aspect-ratio: 9/14; border: 1px dashed #555; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #aaa; }
+  #adPanel .count { font-size: 56px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  #adPanel .tag { font-size: 12px; letter-spacing: .12em; }
+  #skipBtn { width: auto; padding: 0 12px; font-size: 13px; font-weight: 600; display: none; }
   #hint { position: absolute; left: 0; right: 0; top: 64px; text-align: center; font-size: 15px; color: var(--mute);
     pointer-events: none; transition: opacity .5s; }
   #toast { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 17px; font-weight: 600;
@@ -51,7 +57,7 @@
   .stars { font-size: 44px; letter-spacing: 6px; }
   .stars .on { color: var(--ink); } .stars .off { color: #dcdcdc; }
   .card h2 { margin: 0; font-size: 26px; }
-  .card p { margin: 0; color: var(--mute); }
+  .card p { margin: 0; color: var(--mute); text-align: center; max-width: 300px; }
   .set { width: min(100%, 300px); display: flex; flex-direction: column; gap: 10px; }
   .set label, .set .opt { display: flex; justify-content: space-between; align-items: center; font-size: 16px;
     padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -70,6 +76,7 @@
     <div id="hud" style="display:none">
       <div id="lvl">1<small>BÖLÜM</small></div>
       <div class="btns">
+        <button class="icon" id="skipBtn" aria-label="Bölümü atla">Atla ▸</button>
         <button class="icon" id="bRestart" aria-label="Yeniden başlat">↺</button>
         <button class="icon" id="bMenu" aria-label="Menü">☰</button>
       </div>
@@ -94,6 +101,22 @@
       <button class="big" id="bNext">SONRAKİ</button>
       <button class="ghost" id="bShare" style="display:none">Sonucu paylaş</button>
       <button class="ghost" id="bRetry">Tekrar oyna</button>
+    </div>
+
+    <div id="skipAsk" class="overlay card">
+      <h2>Bu bölüm zorladı mı?</h2>
+      <p>2 kısa reklam izleyerek bu bölümü atlayabilirsin.</p>
+      <div style="height:8px"></div>
+      <button class="big" id="bSkipYes">ATLA<small>2 REKLAM</small></button>
+      <button class="ghost" id="bSkipNo">Denemeye devam</button>
+    </div>
+
+    <div id="adPanel" class="overlay">
+      <div class="adbox">
+        <div class="tag" id="adTag">REKLAM 1 / 2 · TEST</div>
+        <div class="count" id="adCount">5</div>
+        <div class="tag">Gerçek uygulamada burada ödüllü reklam oynar</div>
+      </div>
     </div>
 
     <div id="settings" class="overlay card">
@@ -186,6 +209,7 @@
   var squash = { s: 0, nx: 0, ny: -1 }, wob = [], parts = [], rings = [];
   var hitStop = 0, winFlash = 0, failTimer = 0, timeScale = 1, intro = null;
   var lastMsg = '';
+  var fails = 0, skipOffered = false, SKIP_AFTER = 5;
 
   var WIN_MSG = ['Harikasın!', 'Bir adım daha ileri!', 'Mükemmel sekme!', 'Başardın!', 'Seri devam ediyor!'];
   var FAIL_MSG = ['Üzülme, bir daha deneyelim.', 'Bir sonraki denemede olacak.', 'Tekrar denemeye hazır mısın?'];
@@ -200,6 +224,8 @@
     winFlash = 0; mode = 'ready';
     $('lvl').innerHTML = (daily ? 'G' : n.toLocaleString('tr-TR')) + '<small>' + (daily ? 'GÜNLÜK BÖLÜM' : 'BÖLÜM') + '</small>';
     $('hud').style.display = 'flex';
+    fails = 0; skipOffered = false; $('skipBtn').style.display = 'none';
+    banner(false);
     var h = def.hint || '';
     if (save.control === 'flick' && n === 1 && !daily) h = 'Atış yönünde hızla kaydır';
     $('hint').textContent = h; $('hint').style.opacity = h ? 1 : 0;
@@ -207,7 +233,7 @@
   }
 
   function show(id) {
-    ['menu', 'win', 'settings'].forEach(function (k) { $(k).classList.toggle('show', k === id); });
+    ['menu', 'win', 'settings', 'skipAsk', 'adPanel'].forEach(function (k) { $(k).classList.toggle('show', k === id); });
   }
 
   function doLaunch(vx, vy) {
@@ -248,7 +274,8 @@
   var _o = { ox: 0, oy: 0, ux: 0, uy: 0 };
 
   function onWin() {
-    mode = 'won'; hitStop = 0.09; winFlash = 1.2;
+    mode = 'won'; hitStop = 0.09; winFlash = 1.2; $('skipBtn').style.display = 'none';
+    setTimeout(function () { if (mode === 'won') banner(true); }, 750);
     rings.push({ x: shot.x, y: shot.y, r: 0, life: 1 });
     rings.push({ x: shot.x, y: shot.y, r: -30, life: 1.25 });
     [0, 4, 7].forEach(function (k, i) { setTimeout(function () { note(SCALE[k] * (i === 2 ? 1 : 1), 0.3, 0.9); }, i * 90); });
@@ -285,6 +312,11 @@
     toast(msg);
     note(196, 0.18, 0.35, 'sine');
     vib(30);
+    fails++;
+    if (!daily && fails >= SKIP_AFTER) {
+      $('skipBtn').style.display = 'grid';
+      if (!skipOffered) { skipOffered = true; setTimeout(function () { if (mode === 'ready') show('skipAsk'); }, 900); }
+    }
   }
 
   var toastT = null;
@@ -297,7 +329,7 @@
   var SLING_K = 6.2;
   cv.addEventListener('pointerdown', function (e) {
     audio();
-    if (mode !== 'ready' || failTimer > 0) return;
+    if (mode !== 'ready' || failTimer > 0 || $('skipAsk').classList.contains('show')) return;
     cv.setPointerCapture(e.pointerId);
     var p = toWorld(e);
     aim = { x0: p.x, y0: p.y, x: p.x, y: p.y, id: e.pointerId };
@@ -534,6 +566,7 @@
   }
 
   function openMenu() {
+    banner(true);
     mode = 'menu'; $('hud').style.display = 'none'; $('hint').style.opacity = 0;
     var u = save.unlocked;
     $('playSub').textContent = 'BÖLÜM ' + u.toLocaleString('tr-TR');
@@ -560,6 +593,29 @@
   };
   $('bSettings').onclick = function () { syncSettings(); show('settings'); };
   $('bClose').onclick = function () { openMenu(); };
+  // Alt banner yalnızca menüde ve sonuç ekranında; oyun sırasında gizli (parmak aşağı çekilirken yanlış tıklama olmasın).
+  function banner(on) { $('adBottom').style.visibility = on ? 'visible' : 'hidden'; }
+  $('skipBtn').onclick = function () { if (mode === 'ready') show('skipAsk'); };
+  $('bSkipNo').onclick = function () { show(null); };
+  $('bSkipYes').onclick = function () {
+    // Gerçek uygulamada: ödüllü reklam 1 -> tamamlanınca ödüllü reklam 2 -> ödül: bölümü atla.
+    // 2. reklam yüklenemezse oyuncuyu cezalandırma, yine atlat.
+    mode = 'ad'; show('adPanel');
+    playAd(1, function () { playAd(2, function () {
+      save.unlocked = Math.max(save.unlocked, Math.min(C.MAX_LEVEL, levelNum + 1));
+      save.skipped = save.skipped || {}; save.skipped[levelNum] = 1; persist();
+      toast('Bölüm atlandı');
+      loadLevel(Math.min(C.MAX_LEVEL, levelNum + 1));
+    }); });
+  };
+  function playAd(i, done) {
+    var n = 5;
+    $('adTag').textContent = 'REKLAM ' + i + ' / 2 · TEST'; $('adCount').textContent = n;
+    var iv = setInterval(function () {
+      n--; $('adCount').textContent = n;
+      if (n <= 0) { clearInterval(iv); done(); }
+    }, 1000);
+  }
   $('sSound').onchange = function () { save.sound = this.checked; persist(); if (save.sound) audio(); };
   $('sVib').onchange = function () { save.vib = this.checked; persist(); };
   document.querySelectorAll('.seg button').forEach(function (b) {
