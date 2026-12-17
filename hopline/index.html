@@ -226,7 +226,6 @@
     $('lvl').innerHTML = (daily ? 'G' : n.toLocaleString('tr-TR')) + '<small>' + (daily ? 'GÜNLÜK BÖLÜM' : 'BÖLÜM') + '</small>';
     $('hud').style.display = 'flex';
     fails = 0; skipOffered = false; $('skipBtn').style.display = 'none';
-    banner(false);
     var h = def.hint || '';
     if (save.control === 'flick' && n === 1 && !daily) h = 'Atış yönünde hızla kaydır';
     $('hint').textContent = h; $('hint').style.opacity = h ? 1 : 0;
@@ -276,7 +275,6 @@
 
   function onWin() {
     mode = 'won'; hitStop = 0.09; winFlash = 1.2; $('skipBtn').style.display = 'none';
-    setTimeout(function () { if (mode === 'won') banner(true); }, 750);
     rings.push({ x: shot.x, y: shot.y, r: 0, life: 1 });
     rings.push({ x: shot.x, y: shot.y, r: -30, life: 1.25 });
     [0, 4, 7].forEach(function (k, i) { setTimeout(function () { note(SCALE[k] * (i === 2 ? 1 : 1), 0.3, 0.9); }, i * 90); });
@@ -567,7 +565,6 @@
   }
 
   function openMenu() {
-    banner(true);
     mode = 'menu'; $('hud').style.display = 'none'; $('hint').style.opacity = 0;
     var u = save.unlocked;
     $('playSub').textContent = 'BÖLÜM ' + u.toLocaleString('tr-TR');
@@ -592,8 +589,6 @@
   };
   $('bSettings').onclick = function () { syncSettings(); show('settings'); };
   $('bClose').onclick = function () { openMenu(); };
-  // Alt banner yalnızca menüde ve sonuç ekranında; oyun sırasında gizli (parmak aşağı çekilirken yanlış tıklama olmasın).
-  function banner(on) { $('adBottom').style.visibility = on ? 'visible' : 'hidden'; }
   $('skipBtn').onclick = function () { if (mode === 'ready') show('skipAsk'); };
   $('bSkipNo').onclick = function () { show(null); };
   $('bSkipYes').onclick = function () {
