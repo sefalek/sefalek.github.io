@@ -225,16 +225,16 @@
 
   // ---------- elle tasarlanmış bölümler ----------
   var HAND = [
-    { // 1 — ilk atış (çözücü: ~%23 başarılı atış)
+    { // 1 — ilk atış (çözücü: ~%19 başarılı atış)
       hint: 'Topu geri çek, bırak',
       start: { x: 70, y: 600 },
-      target: { x1: 190, x2: 370, y: 620 },
+      target: { x1: 220, x2: 370, y: 620 },
       lines: [{ a: [385, 300], b: [385, 630] }]
     },
     { // 2 — duvardan sek (~%8)
       hint: 'Çizgilerden sekebilirsin',
       start: { x: 60, y: 610 },
-      target: { x1: 250, x2: 340, y: 630 },
+      target: { x1: 265, x2: 335, y: 630 },
       lines: [
         { a: [385, 160], b: [385, 640] },
         { a: [150, 470], b: [300, 470] }
@@ -243,7 +243,7 @@
     { // 3 — eğik çizgi, nefes bölümü (~%14)
       hint: 'Açıyı kullan',
       start: { x: 60, y: 420 },
-      target: { x1: 280, x2: 360, y: 640 },
+      target: { x1: 300, x2: 350, y: 640 },
       lines: [
         { a: [150, 560], b: [250, 600] },
         { a: [200, 300], b: [390, 300] },
@@ -253,7 +253,7 @@
     { // 4 — dar hedef (~%6)
       hint: 'Hedefin ortası ★ kazandırır',
       start: { x: 70, y: 620 },
-      target: { x1: 280, x2: 350, y: 630 },
+      target: { x1: 292, x2: 342, y: 630 },
       lines: [
         { a: [170, 470], b: [270, 470] },
         { a: [385, 250], b: [385, 640] }
@@ -262,7 +262,7 @@
     { // 5 — kesikli çizgi (~%10)
       hint: 'Kesikli çizgi bir kez dayanır',
       start: { x: 60, y: 610 },
-      target: { x1: 250, x2: 350, y: 630 },
+      target: { x1: 275, x2: 340, y: 630 },
       lines: [
         { a: [215, 540], b: [385, 540], type: 'once' },
         { a: [385, 380], b: [385, 640] }
@@ -271,7 +271,7 @@
     { // 6 — çift çizgi zıplatır (~%3)
       hint: 'Çift çizgi zıplatır',
       start: { x: 60, y: 620 },
-      target: { x1: 280, x2: 370, y: 450 },
+      target: { x1: 300, x2: 365, y: 450 },
       lines: [
         { a: [130, 655], b: [230, 655], type: 'bouncy' },
         { a: [260, 470], b: [260, 670] },
@@ -281,7 +281,7 @@
     { // 7 — hareketli hedef (~%4)
       hint: 'Zamanlama',
       start: { x: 60, y: 600 },
-      target: { x1: 220, x2: 300, y: 620, move: { dx: 55, dy: 0, p: 3.2, ph: 0 } },
+      target: { x1: 230, x2: 290, y: 620, move: { dx: 60, dy: 0, p: 3.2, ph: 0 } },
       lines: [
         { a: [170, 380], b: [260, 380] }
       ]
@@ -289,7 +289,7 @@
     { // 8 — hareketli engel (~%1)
       hint: 'Doğru anı bekle',
       start: { x: 60, y: 610 },
-      target: { x1: 270, x2: 360, y: 620 },
+      target: { x1: 285, x2: 345, y: 620 },
       lines: [
         { a: [160, 430], b: [260, 430], move: { dx: 0, dy: 90, p: 2.6, ph: 0 } },
         { a: [220, 640], b: [220, 540] }
@@ -298,7 +298,7 @@
     { // 9 — duvarın üstünden, camı kır (~%1,4)
       hint: 'Önce camı kır',
       start: { x: 60, y: 620 },
-      target: { x1: 280, x2: 370, y: 630 },
+      target: { x1: 300, x2: 365, y: 630 },
       lines: [
         { a: [262, 520], b: [388, 520], type: 'once' },
         { a: [230, 400], b: [230, 650] },
@@ -308,7 +308,7 @@
     { // 10 — kombinasyon (~%2,7)
       hint: 'Hepsi bir arada',
       start: { x: 60, y: 610 },
-      target: { x1: 270, x2: 330, y: 470, move: { dx: 40, dy: 0, p: 2.8, ph: 1.2 } },
+      target: { x1: 280, x2: 322, y: 470, move: { dx: 50, dy: 0, p: 2.8, ph: 1.2 } },
       lines: [
         { a: [130, 660], b: [210, 660], type: 'bouncy' },
         { a: [160, 300], b: [390, 300] },
@@ -319,8 +319,8 @@
 
   // ---------- üretici: bölüm = tohum ----------
   function difficulty(n) {
-    // 11. bölümde 0, ~50.000'de 1; logaritmik, testere dişli
-    var base = Math.min(1, Math.log(Math.max(1, n - 10)) / Math.log(50000));
+    // 11. bölümde ~0,3; ~2.000. bölümde 1'e ulaşır; logaritmik, testere dişli
+    var base = Math.min(1, 0.3 + 0.7 * Math.log(Math.max(1, n - 10)) / Math.log(2000));
     var saw = [0, 0.05, 0.1, -0.12, 0.04, 0.1, 0.16, -0.08, 0.08, 0.2][n % 10];
     return Math.max(0, Math.min(1, base + saw * (0.4 + base)));
   }
@@ -328,7 +328,7 @@
   function candidate(seed, d) {
     var r = rng(seed);
     var start = { x: 50 + r() * 60, y: 480 + r() * 160 };
-    var tw = lerp(120, 56, d) + (r() - 0.5) * 16;
+    var tw = lerp(92, 46, d) + (r() - 0.5) * 16;
     var tx = 190 + r() * (360 - 190 - tw);
     var ty = 230 + r() * 420;
     var tmove = null;
@@ -373,11 +373,11 @@
   function generate(n, opts) {
     opts = opts || {};
     var d = opts.difficulty != null ? opts.difficulty : difficulty(n);
-    var maxRate = lerp(0.12, 0.012, d), minRate = lerp(0.02, 0.002, d);
+    var maxRate = lerp(0.045, 0.009, d), minRate = lerp(0.01, 0.0025, d);
     var best = null, bestScore = -1;
     for (var k = 0; k < 24; k++) {
       var def = candidate(hash((opts.salt || 'L') + n + ':' + k), d);
-      var res = solve(build(def), { angles: 28, powers: 24, phases: 2, tmax: 7 });
+      var res = solve(build(def), { angles: 36, powers: 30, phases: 2, tmax: 7 });
       if (res.wins < 3) continue;                     // çözümsüz ya da tek atışlık şans
       if (res.biggest < 2) continue;                  // "kılı kılına" — haksız
       var inRange = res.rate >= minRate && res.rate <= maxRate;
