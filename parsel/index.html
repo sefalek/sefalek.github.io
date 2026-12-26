@@ -24,9 +24,9 @@
   .row small { display: block; font-weight: 500; font-size: 14px; margin-top: 2px; opacity: .8; }
   .row.main { background: var(--green); }
   .pages { margin: 12px 0; } .pages .pill { font-size: 22px; line-height: 1; } .pages :disabled { visibility: hidden; }
-  #levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  #levels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
   #levels button { aspect-ratio: 1; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper);
-    font-weight: 700; font-size: 15px; padding: 0; font-variant-numeric: tabular-nums; }
+    font-weight: 700; font-size: clamp(11px, 3.4vw, 15px); padding: 0; font-variant-numeric: tabular-nums; }
   #levels .done { background: var(--green); border-color: var(--green); }
   #levels .now { border: 2px solid var(--ink); }
   #levels :disabled { color: #a3aba7; cursor: default; }
