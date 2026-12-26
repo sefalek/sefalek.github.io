@@ -119,18 +119,28 @@
     return best;
   }
 
+  // Bölüm i (0'dan): numarasından üretilir, hiçbir yerde saklanmaz ve herkeste aynıdır.
+  // DİKKAT: yayından sonra bu fonksiyonu veya üreticiyi değiştirmek bütün bölümleri değiştirir.
+  var LEVELS = 100000;
+  var STEPS = [[3, 4], [12, 5], [40, 6], [120, 7], [350, 8]];     // [bu bölümden önce, kenar]
+  var CYCLE = [8, 8, 9, 8, 9, 9, 7, 9, 8, 10];                    // sonrası: dalgalı, her 10. bölüm büyük
+  var MAX = { 4: 6, 5: 6, 6: 9, 7: 12, 8: 12, 9: 15, 10: 16 };
+  function level(i) {
+    var n = CYCLE[i % 10], from = 350, to = 5000, k, pool = [];
+    for (k = STEPS.length - 1; k >= 0; k--) if (i < STEPS[k][0]) { n = STEPS[k][1]; to = STEPS[k][0]; from = k ? STEPS[k - 1][0] : 0; }
+    var rand = rng(Math.imul(i + 1, 2654435761) ^ 0x5bd1e995);
+    for (k = 0; k < 7; k++) pool.push(generate(n, MAX[n], rand));
+    pool.sort(function (a, b) { return a.sol.hard - b.sol.hard; });
+    // Aynı boy içinde kolaydan zora; her 10. bölüm en zoru.
+    k = i % 10 === 9 && i > 12 ? 6 : Math.floor(Math.min(1, (i - from) / (to - from)) * 5.99);
+    return pool[k];
+  }
+
   function encode(p) {
     return p.n + ':' + p.clues.map(function (k) { return [k.r, k.c, k.v].join(','); }).join(';');
   }
-  function decode(s) {
-    var a = s.split(':'), p = { n: +a[0], clues: a[1].split(';').map(function (t) {
-      var b = t.split(','); return { r: +b[0], c: +b[1], v: +b[2] };
-    }) };
-    p.sol = solve(p);
-    return p;
-  }
 
-  var api = { rng: rng, has: has, overlap: overlap, solve: solve, generate: generate, daily: daily, encode: encode, decode: decode };
+  var api = { rng: rng, has: has, overlap: overlap, solve: solve, generate: generate, daily: daily, encode: encode, level: level, LEVELS: LEVELS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PARSEL = api;
 })(this);

@@ -23,10 +23,10 @@
     padding: 12px 18px; text-align: left; margin-bottom: 12px; font-weight: 700; font-size: 18px; }
   .row small { display: block; font-weight: 500; font-size: 14px; margin-top: 2px; opacity: .8; }
   .row.main { background: var(--green); }
-  h2 { font-size: 16px; margin: 16px 0 10px; }
+  .pages { margin: 12px 0; } .pages .pill { font-size: 22px; line-height: 1; } .pages :disabled { visibility: hidden; }
   #levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   #levels button { aspect-ratio: 1; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper);
-    font-weight: 700; padding: 0; font-variant-numeric: tabular-nums; }
+    font-weight: 700; font-size: 15px; padding: 0; font-variant-numeric: tabular-nums; }
   #levels .done { background: var(--green); border-color: var(--green); }
   #levels .now { border: 2px solid var(--ink); }
   #levels :disabled { color: #a3aba7; cursor: default; }
@@ -50,7 +50,7 @@
   <p class="sub">Arsayı dikdörtgenlere böl. Her parselde tek sayı olsun, sayı da kaç kare olduğunu söylesin.</p>
   <button class="row main" id="goOn"></button>
   <button class="row" id="goDay"></button>
-  <h2>Bölümler</h2>
+  <div class="bar pages"><button class="pill" id="older" aria-label="Önceki bölümler">‹</button><b id="range"></b><button class="pill" id="newer" aria-label="Sonraki bölümler">›</button></div>
   <div id="levels"></div>
 </main>
 <main id="play">
@@ -63,11 +63,10 @@
   </div>
 </main>
 <script src="core.js"></script>
-<script src="levels.js"></script>
 <script>
 (function () {
   'use strict';
-  var C = PARSEL, L = PARSEL_LEVELS, $ = function (id) { return document.getElementById(id); };
+  var C = PARSEL, TOTAL = C.LEVELS, PAGE = 30, $ = function (id) { return document.getElementById(id); };
   var FILL = ['#bfe3a8', '#ffd97a', '#f9b89c', '#a9d8ee', '#d5c5f2', '#f6b3c6'], INK = '#1b2420';
   var cv = $('cv'), ctx = cv.getContext('2d');
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,7 +75,7 @@
     set: function (k, v) { try { localStorage.setItem('parsel.' + k, JSON.stringify(v)); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem('parsel.' + k); } catch (e) {} }
   };
-  var reached = store.get('reached', 0);     // açık olan son bölüm (0'dan)
+  var page = 0, reached = store.get('reached', 0);     // açık olan son bölüm (0'dan)
   var day = store.get('day', { last: '', streak: 0, time: 0 });
 
   var p, id, level, key, mine, colors, drag = null, won = false, wonAt = 0, bad = null, time = 0, hints = 0, playing = false;
@@ -105,27 +104,33 @@
   function home() {
     playing = false;
     $('play').classList.remove('show'); $('home').classList.add('show');
-    var all = reached >= L.length;
+    var all = reached >= TOTAL;
     $('goOn').innerHTML = all ? 'Bütün bölümler bitti<small>Günün arsası her gün yenilenir</small>'
-      : (reached ? 'Devam et' : 'Başla') + '<small>Bölüm ' + (reached + 1) + ' / ' + L.length + '</small>';
+      : (reached ? 'Devam et' : 'Başla') + '<small>Bölüm ' + (reached + 1) + '</small>';
     $('goOn').disabled = all;
     var done = day.last === dateKey(new Date()), s = streak();
     $('goDay').innerHTML = 'Günün arsası<small>' + (done ? 'Bugün bitti: ' + clock(day.time) + ' · ' : '') +
       (s ? s + ' günlük seri' : 'Herkese aynı arsa') + '</small>';
+    page = Math.floor(Math.min(reached, TOTAL - 1) / PAGE); grid();
+  }
+  function grid() {
+    var first = page * PAGE, last = Math.min(TOTAL, first + PAGE);
+    $('range').textContent = 'Bölüm ' + (first + 1) + '-' + last;
+    $('older').disabled = !page; $('newer').disabled = last > reached;
     $('levels').innerHTML = '';
-    L.forEach(function (_, i) {
+    for (var k = first; k < last; k++) (function (i) {
       var b = document.createElement('button');
       b.textContent = i + 1; b.disabled = i > reached;
       b.className = i < reached ? 'done' : i === reached ? 'now' : '';
       b.setAttribute('aria-label', 'Bölüm ' + (i + 1) + (i < reached ? ', bitti' : i > reached ? ', kilitli' : ''));
       b.onclick = function () { open(i); };
       $('levels').appendChild(b);
-    });
+    })(k);
   }
   function open(i) {                          // i: bölüm sırası ya da 'day'
     level = i;
     if (i === 'day') { key = dateKey(new Date()); p = C.daily(new Date()); id = 'day.' + key; }
-    else { p = C.decode(L[i]); id = 'lv.' + i; }
+    else { p = C.level(i); id = 'bolum.' + i; }
     var s = store.get('cur', null);
     if (!s || s.id !== id) s = { mine: [], time: 0, hints: 0 };
     mine = s.mine; time = s.time; hints = s.hints;
@@ -146,7 +151,7 @@
   function foot() {
     $('reset').hidden = $('hint').hidden = won; $('next').hidden = !won;
     $('share').hidden = !(won && level === 'day'); $('share').textContent = 'Paylaş';
-    $('next').textContent = level === 'day' || level + 1 >= L.length ? 'Ana ekran' : 'Sonraki bölüm';
+    $('next').textContent = level === 'day' || level + 1 >= TOTAL ? 'Ana ekran' : 'Sonraki bölüm';
   }
   function say(t, isBad) { $('msg').textContent = t; $('msg').className = isBad ? 'bad' : ''; }
   function idle() {
@@ -191,7 +196,7 @@
       say('Bitti! Süren ' + clock(time) + (hints ? ', ' + hints + ' ipucuyla' : '') + '. Seri: ' + day.streak + ' gün.');
     } else {
       if (level === reached) { reached++; store.set('reached', reached); }
-      say(level + 1 === L.length ? 'Son bölümü de bitirdin!' : 'Arsa tamam!');
+      say(level + 1 === TOTAL ? 'Son bölümü de bitirdin!' : 'Arsa tamam!');
     }
     foot();
   }
@@ -239,9 +244,11 @@
   $('back').onclick = function () { if (!won) save(); home(); };
   $('reset').onclick = function () { mine = []; bad = null; save(); idle(); };
   $('hint').onclick = hint;
+  $('older').onclick = function () { page--; grid(); };
+  $('newer').onclick = function () { page++; grid(); };
   $('goOn').onclick = function () { open(reached); };
   $('goDay').onclick = function () { open('day'); };
-  $('next').onclick = function () { if (level === 'day' || level + 1 >= L.length) home(); else open(level + 1); };
+  $('next').onclick = function () { if (level === 'day' || level + 1 >= TOTAL) home(); else open(level + 1); };
   $('share').onclick = function () {
     var text = 'PARSEL, günün arsası: ' + clock(time) + (hints ? ' (' + hints + ' ipucu)' : '') + '. Serim ' + day.streak + ' gün. Sen kaç dakikada bölersin?';
     var url = location.href.split(/[?#]/)[0];
