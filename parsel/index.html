@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<title>PARSEL — prototip</title>
+<style>
+  :root { --ink: #1b2420; --paper: #fff; --mute: #66706b; --line: #d9dedb; --green: #bfe3a8; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-user-select: none; user-select: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #2f6bff; outline-offset: 2px; }
+  main { max-width: 480px; margin: 0 auto; min-height: 100dvh; display: none; flex-direction: column;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+  main.show { display: flex; }
+  h1 { margin: 12px 0 4px; font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .sub { margin: 0 0 24px; color: var(--mute); line-height: 1.45; }
+  .row { width: 100%; min-height: 72px; border-radius: 16px; border: 2px solid var(--ink); background: var(--paper);
+    padding: 12px 18px; text-align: left; margin-bottom: 12px; font-weight: 700; font-size: 18px; }
+  .row small { display: block; font-weight: 500; font-size: 14px; margin-top: 2px; opacity: .8; }
+  .row.main { background: var(--green); }
+  h2 { font-size: 16px; margin: 16px 0 10px; }
+  #levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  #levels button { aspect-ratio: 1; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper);
+    font-weight: 700; padding: 0; font-variant-numeric: tabular-nums; }
+  #levels .done { background: var(--green); border-color: var(--green); }
+  #levels .now { border: 2px solid var(--ink); }
+  #levels :disabled { color: #a3aba7; cursor: default; }
+  #play.show { height: 100dvh; overflow: hidden; }
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .bar b { font-size: 18px; } .bar span { min-width: 72px; text-align: right; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .pill { height: 44px; min-width: 72px; padding: 0 16px; border-radius: 22px; border: 1.5px solid var(--ink); background: var(--paper); font-weight: 600; }
+  #msg { min-height: 52px; margin: 8px 0; display: grid; place-items: center; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.35; }
+  #msg.bad { color: #b3341a; }
+  #wrap { flex: 1; min-height: 0; position: relative; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  .foot { display: flex; gap: 10px; justify-content: center; min-height: 54px; margin-top: 10px; }
+  .foot button { flex: 1; max-width: 220px; height: 54px; border-radius: 27px; }
+  .foot .go { background: var(--ink); color: #fff; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main id="home">
+  <h1>PARSEL</h1>
+  <p class="sub">Arsayı dikdörtgenlere böl. Her parselde tek sayı olsun, sayı da kaç kare olduğunu söylesin.</p>
+  <button class="row main" id="goOn"></button>
+  <button class="row" id="goDay"></button>
+  <h2>Bölümler</h2>
+  <div id="levels"></div>
+</main>
+<main id="play">
+  <div class="bar"><button class="pill" id="back">Geri</button><b id="title"></b><span id="time"></span></div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <div class="foot">
+    <button class="pill" id="reset">Baştan</button><button class="pill" id="hint">İpucu</button>
+    <button class="pill" id="share" hidden>Paylaş</button><button class="pill go" id="next" hidden></button>
+  </div>
+</main>
+<script src="core.js"></script>
+<script src="levels.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = PARSEL, L = PARSEL_LEVELS, $ = function (id) { return document.getElementById(id); };
+  var FILL = ['#bfe3a8', '#ffd97a', '#f9b89c', '#a9d8ee', '#d5c5f2', '#f6b3c6'], INK = '#1b2420';
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('parsel.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('parsel.' + k, JSON.stringify(v)); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem('parsel.' + k); } catch (e) {} }
+  };
+  var reached = store.get('reached', 0);     // açık olan son bölüm (0'dan)
+  var day = store.get('day', { last: '', streak: 0, time: 0 });
+
+  var p, id, level, key, mine, colors, drag = null, won = false, wonAt = 0, bad = null, time = 0, hints = 0, playing = false;
+  var cell = 1, ox = 0, oy = 0, dpr = 1;
+
+  function dateKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function streak() {                         // dün ya da bugün oynanmadıysa seri biter
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    return day.last === dateKey(new Date()) || day.last === dateKey(y) ? day.streak : 0;
+  }
+  function clock(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+
+  // ---------- ses ----------
+  var ac = null;
+  function tone(f, len, delay) {
+    if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); }
+    if (ac.state === 'suspended') ac.resume();
+    var t = ac.currentTime + (delay || 0), o = ac.createOscillator(), v = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    v.gain.setValueAtTime(.13, t); v.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t + len);
+  }
+  function buzz(n) { if (navigator.vibrate) navigator.vibrate(n); }
+
+  // ---------- ekranlar ----------
+  function home() {
+    playing = false;
+    $('play').classList.remove('show'); $('home').classList.add('show');
+    var all = reached >= L.length;
+    $('goOn').innerHTML = all ? 'Bütün bölümler bitti<small>Günün arsası her gün yenilenir</small>'
+      : (reached ? 'Devam et' : 'Başla') + '<small>Bölüm ' + (reached + 1) + ' / ' + L.length + '</small>';
+    $('goOn').disabled = all;
+    var done = day.last === dateKey(new Date()), s = streak();
+    $('goDay').innerHTML = 'Günün arsası<small>' + (done ? 'Bugün bitti: ' + clock(day.time) + ' · ' : '') +
+      (s ? s + ' günlük seri' : 'Herkese aynı arsa') + '</small>';
+    $('levels').innerHTML = '';
+    L.forEach(function (_, i) {
+      var b = document.createElement('button');
+      b.textContent = i + 1; b.disabled = i > reached;
+      b.className = i < reached ? 'done' : i === reached ? 'now' : '';
+      b.setAttribute('aria-label', 'Bölüm ' + (i + 1) + (i < reached ? ', bitti' : i > reached ? ', kilitli' : ''));
+      b.onclick = function () { open(i); };
+      $('levels').appendChild(b);
+    });
+  }
+  function open(i) {                          // i: bölüm sırası ya da 'day'
+    level = i;
+    if (i === 'day') { key = dateKey(new Date()); p = C.daily(new Date()); id = 'day.' + key; }
+    else { p = C.decode(L[i]); id = 'lv.' + i; }
+    var s = store.get('cur', null);
+    if (!s || s.id !== id) s = { mine: [], time: 0, hints: 0 };
+    mine = s.mine; time = s.time; hints = s.hints;
+    // Komşu parseller farklı renk olsun.
+    colors = [];
+    p.sol.rects.forEach(function (a, k) {
+      var used = {};
+      for (var j = 0; j < k; j++) if (C.overlap({ r: a.r - 1, c: a.c - 1, h: a.h + 2, w: a.w + 2 }, p.sol.rects[j])) used[colors[j]] = 1;
+      for (var q = 0; q < FILL.length; q++) { var col = (k + q) % FILL.length; if (!used[col]) break; }
+      colors.push(col);
+    });
+    won = false; drag = bad = null; playing = true;
+    $('title').textContent = i === 'day' ? 'Günün arsası' : 'Bölüm ' + (i + 1);
+    $('time').textContent = i === 'day' ? clock(time) : p.n + '×' + p.n;
+    $('home').classList.remove('show'); $('play').classList.add('show');
+    foot(); idle(); resize();
+  }
+  function foot() {
+    $('reset').hidden = $('hint').hidden = won; $('next').hidden = !won;
+    $('share').hidden = !(won && level === 'day'); $('share').textContent = 'Paylaş';
+    $('next').textContent = level === 'day' || level + 1 >= L.length ? 'Ana ekran' : 'Sonraki bölüm';
+  }
+  function say(t, isBad) { $('msg').textContent = t; $('msg').className = isBad ? 'bad' : ''; }
+  function idle() {
+    if (level === 0 && !mine.length) {
+      var k = p.clues[p.sol.order[0]];
+      say(k.v + ' yazan yer ' + k.v + ' karelik bir parsel ister. Parmağını sürükleyip çiz.');
+    } else if (level === 0) say('Her kare bir parsele girsin. Silmek için parsele dokun.');
+    else say(mine.length + ' / ' + p.clues.length + ' parsel');
+  }
+  function save() { store.set('cur', { id: id, mine: mine, time: time, hints: hints }); }
+
+  // ---------- oyun ----------
+  function rectOf(d) {
+    return { r: Math.min(d.r0, d.r1), c: Math.min(d.c0, d.c1), h: Math.abs(d.r1 - d.r0) + 1, w: Math.abs(d.c1 - d.c0) + 1 };
+  }
+  function cluesIn(q) {
+    var out = [];
+    p.clues.forEach(function (k, i) { if (C.has(q, k.r, k.c)) out.push(i); });
+    return out;
+  }
+  function put(q, i) {
+    mine = mine.filter(function (m) { return m.i !== i && !C.overlap(m, q); });
+    mine.push({ r: q.r, c: q.c, h: q.h, w: q.w, i: i });
+    save();
+    var filled = mine.reduce(function (s, m) { return s + m.h * m.w; }, 0);
+    if (filled === p.n * p.n) return win();
+    tone(300 + 40 * Math.min(14, mine.length), .12); buzz(10); idle();
+  }
+  function tryPut(q) {
+    var inside = cluesIn(q), a = q.h * q.w, why = '';
+    if (!inside.length) why = 'İçinde sayı yok';
+    else if (inside.length > 1) why = 'İçinde ' + inside.length + ' sayı var, tek sayı olmalı';
+    else if (p.clues[inside[0]].v !== a) why = p.clues[inside[0]].v + ' kare olmalı, ' + a + ' kare çizdin';
+    if (!why) return put(q, inside[0]);
+    bad = { q: q, t: performance.now() }; say(why, true); tone(130, .15); buzz(25);
+  }
+  function win() {
+    won = true; wonAt = performance.now(); playing = false; store.del('cur');
+    [523, 659, 784, 1047].forEach(function (f, i) { tone(f, .3, i * .09); }); buzz([20, 40, 40]);
+    if (level === 'day') {
+      if (day.last !== key) { day = { last: key, streak: streak() + 1, time: time }; store.set('day', day); }
+      say('Bitti! Süren ' + clock(time) + (hints ? ', ' + hints + ' ipucuyla' : '') + '. Seri: ' + day.streak + ' gün.');
+    } else {
+      if (level === reached) { reached++; store.set('reached', reached); }
+      say(level + 1 === L.length ? 'Son bölümü de bitirdin!' : 'Arsa tamam!');
+    }
+    foot();
+  }
+  function hint() {
+    // Mantıkla ilk bulunabilecek, henüz doğru çizilmemiş parsel.
+    var i = p.sol.order.filter(function (k) {
+      var s = p.sol.rects[k];
+      return !mine.some(function (m) { return m.i === k && m.r === s.r && m.c === s.c && m.h === s.h && m.w === s.w; });
+    })[0];
+    if (i === undefined) return;
+    hints++; put(p.sol.rects[i], i);
+    if (!won) say(p.clues[i].v + ' karelik parsel açıldı');
+  }
+
+  // ---------- giriş ----------
+  function at(e, clamp) {
+    var b = cv.getBoundingClientRect(), c = Math.floor((e.clientX - b.left - ox) / cell), r = Math.floor((e.clientY - b.top - oy) / cell);
+    if (clamp) { r = Math.max(0, Math.min(p.n - 1, r)); c = Math.max(0, Math.min(p.n - 1, c)); }
+    return r < 0 || c < 0 || r >= p.n || c >= p.n ? null : { r: r, c: c };
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    var a = at(e); if (!a || won || !e.isPrimary) return;
+    cv.setPointerCapture(e.pointerId); bad = null;
+    drag = { r0: a.r, c0: a.c, r1: a.r, c1: a.c, moved: false };
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!drag || !e.isPrimary) return;
+    var a = at(e, true);
+    if (a.r === drag.r1 && a.c === drag.c1) return;
+    drag.r1 = a.r; drag.c1 = a.c; drag.moved = true;
+    var q = rectOf(drag); say(q.w + ' × ' + q.h + ' = ' + q.w * q.h + ' kare');
+  });
+  cv.addEventListener('pointerup', function (e) {
+    if (!drag || !e.isPrimary) return;
+    var d = drag; drag = null;
+    if (d.moved && (d.r0 !== d.r1 || d.c0 !== d.c1)) return tryPut(rectOf(d));
+    if (!d.moved) {
+      var n = mine.length;
+      mine = mine.filter(function (m) { return !C.has(m, d.r0, d.c0); });
+      if (mine.length < n) { tone(220, .1); save(); }
+    }
+    idle();
+  });
+  cv.addEventListener('pointercancel', function () { drag = null; idle(); });
+  $('back').onclick = function () { if (!won) save(); home(); };
+  $('reset').onclick = function () { mine = []; bad = null; save(); idle(); };
+  $('hint').onclick = hint;
+  $('goOn').onclick = function () { open(reached); };
+  $('goDay').onclick = function () { open('day'); };
+  $('next').onclick = function () { if (level === 'day' || level + 1 >= L.length) home(); else open(level + 1); };
+  $('share').onclick = function () {
+    var text = 'PARSEL, günün arsası: ' + clock(time) + (hints ? ' (' + hints + ' ipucu)' : '') + '. Serim ' + day.streak + ' gün. Sen kaç dakikada bölersin?';
+    var url = location.href.split(/[?#]/)[0];
+    if (navigator.share) navigator.share({ text: text, url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(
+      function () { $('share').textContent = 'Kopyalandı'; }, function () { $('share').textContent = 'Kopyalanamadı'; });
+  };
+  document.addEventListener('visibilitychange', function () { if (document.hidden && playing) save(); });
+
+  // ---------- çizim ----------
+  function resize() {
+    var b = cv.getBoundingClientRect(); if (!b.width || !p) return;
+    dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(b.width * dpr); cv.height = Math.round(b.height * dpr);
+    cell = (Math.min(b.width, b.height) - 6) / p.n;
+    ox = (b.width - cell * p.n) / 2; oy = Math.max(3, (b.height - cell * p.n) / 2);
+  }
+  window.addEventListener('resize', resize);
+
+  function box(q, pad, fill, stroke, lw) {
+    ctx.beginPath(); ctx.rect(q.c * cell + pad, q.r * cell + pad, q.w * cell - 2 * pad, q.h * cell - 2 * pad);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  }
+  function house(x, y, s) {
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, s * .08); ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.rect(x - s * .36, y - s * .08, s * .72, s * .55); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e2583a';
+    ctx.beginPath(); ctx.moveTo(x - s * .52, y - s * .05); ctx.lineTo(x, y - s * .52); ctx.lineTo(x + s * .52, y - s * .05); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.fillRect(x - s * .09, y + s * .17, s * .18, s * .3);
+  }
+  function draw(now) {
+    var n = p.n, S = n * cell, i;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
+    mine.forEach(function (m) { box(m, 0, FILL[colors[m.i]]); });
+    if (!won) {
+      ctx.strokeStyle = 'rgba(27,36,32,.16)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (i = 1; i < n; i++) { ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, S); ctx.moveTo(0, i * cell); ctx.lineTo(S, i * cell); }
+      ctx.stroke();
+    }
+    mine.forEach(function (m) { box(m, 0, null, INK, 2.5); });
+    box({ r: 0, c: 0, h: n, w: n }, 0, null, INK, 3);
+    if (drag) {
+      var q = rectOf(drag), k = cluesIn(q), ok = k.length === 1 && p.clues[k[0]].v === q.h * q.w;
+      box(q, 2, ok ? FILL[colors[k[0]]] : 'rgba(27,36,32,.10)', INK, ok ? 4 : 2);
+    }
+    if (bad) {
+      var t = (now - bad.t) / 450;
+      if (t >= 1) bad = null;
+      else {
+        ctx.save(); if (!calm) ctx.translate(Math.sin(t * 25) * 5 * (1 - t), 0);
+        ctx.globalAlpha = 1 - t; box(bad.q, 2, 'rgba(226,88,58,.25)', '#c23c1f', 3); ctx.restore();
+      }
+    }
+    if (!won) {
+      ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 ' + Math.min(30, cell * .5) + 'px system-ui, sans-serif';
+      p.clues.forEach(function (c) { ctx.fillText(c.v, (c.c + .5) * cell, (c.r + .54) * cell); });
+    } else mine.forEach(function (m) {         // kazanınca her parsele bir ev kurulur
+      var a = calm ? 1 : Math.max(0, Math.min(1, (now - wonAt - (m.r + m.c) * 45) / 260));
+      if (a) house((m.c + m.w / 2) * cell, (m.r + m.h / 2) * cell, cell * .72 * (a + Math.sin(a * Math.PI) * .25));
+    });
+  }
+  var last = 0;
+  function frame(now) {
+    var dt = Math.min(.5, (now - last) / 1000); last = now;
+    if ($('play').classList.contains('show')) {
+      if (playing) { time += dt; if (level === 'day') { var c = clock(time); if ($('time').textContent !== c) $('time').textContent = c; } }
+      draw(now);
+    }
+    requestAnimationFrame(frame);
+  }
+  home(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
