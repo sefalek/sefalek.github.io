@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Checks
-        run: node crafts/check.cjs && node crafts/check-anim.cjs
+        run: node crafts/check.cjs && node crafts/check-anim.cjs && node crafts/check-lang.cjs
       - name: Build and lint
         working-directory: crafts-android
         run: ./gradlew assembleDebug lintDebug bundleRelease --console=plain

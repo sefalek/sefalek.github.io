@@ -263,3 +263,8 @@ details.card{display:block;padding:4px 16px}details.card[open]{padding-bottom:16
 .times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.times input{padding:8px}
 @media(max-width:380px){.times{grid-template-columns:minmax(0,1fr)}}
 [dir=rtl] :is(.ib,.lesson,.menu) svg.i:is(:last-child){transform:scaleX(-1)}[dir=rtl] .lesson .done svg.i{transform:none}[dir=rtl] #view{direction:ltr}[dir=rtl] table{direction:rtl}
+.tabs.four button{font-size:clamp(12px,3.6vw,15px);overflow-wrap:anywhere;hyphens:auto}
+:lang(ja) :is(h1,h2,h3,button,b){word-break:auto-phrase}
+h1,h2,h3,.cats button,button,b{overflow-wrap:anywhere;hyphens:auto}
+.cats button{font-size:clamp(11.5px,3.5vw,15px)}
+#model th{font-size:13px;overflow-wrap:anywhere}#model :is(td,th){padding-inline:6px}
