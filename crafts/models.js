@@ -3,9 +3,11 @@
 // check.cjs replays the ops on its own and compares, so a wrong count cannot slip through.
 //   ['cast',n]  ['chain',chains,firstStitchIn,turningCounts]  ['ring',n]  ['even']  ['each',take,make]  ['add',d]
 const near=(x,m=1,plus=0)=>Math.max(1,Math.round((x-plus)/m))*m+plus, even=x=>near(x,2);
-const one=s=>s.replace(/1 (sc|hdc|dc) in each of 1 stitches/g,'1 $1 in the next stitch').replace(/(^|[^\d.×/-])1 (more )?(round|row|stitche|chain)s\b/g,(_,a,b,c)=>`${a}1 ${b||''}${c==='stitche'?'stitch':c}`);
-const st=(tr,en,op,n)=>({tr:tr+(n?` (${n} ilmek)`:''),en:one(en+(n?` (${n} stitches)`:'')),op,n});
-const say=(tr,en)=>({tr,en:one(en)});
+const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+const comma=s=>s.replace(/(\d)\.(?=\d)/g,'$1,');
+const one=s=>s.replace(/\b(\d+)th\b/g,(_,n)=>ord(+n)).replace(/(^|[^\d.])1 times\b/g,'$1once').replace(/1 (sc|hdc|dc) in each of 1 stitches/g,'1 $1 in the next stitch').replace(/(^|[^\d.×/-])1 (more )?(round|row|stitche|chain)s\b/g,(_,a,b,c)=>`${a}1 ${b||''}${c==='stitche'?'stitch':c}`);
+const st=(tr,en,op,n)=>({tr:comma(tr+(n?` (${n} ilmek)`:'')),en:one(en+(n?` (${n} stitches)`:'')),op,n});
+const say=(tr,en)=>({tr:comma(tr),en:one(en)});
 const off=n=>say('Tüm ilmekleri gevşekçe kesin, ipi kesip uçları gizleyin.','Bind off all stitches loosely. Cut the yarn and weave in the ends.');
 const cut=say('İpi kesip son ilmekten geçirin, uçları gizleyin.','Fasten off and weave in the ends.');
 const KIT={ knit:['Etiketinde 10 cm için yaklaşık {S} ilmek yazan ip, etikette önerilen şiş, küt uçlu iğne, makas','Yarn whose label gives about {S} stitches in 10 cm, needles in the size it suggests, a blunt needle, scissors'], round:['Etiketinde 10 cm için yaklaşık {S} ilmek yazan ip, etikette önerilen misinalı veya çorap şişi, ilmek işaretleyici, küt uçlu iğne, makas','Yarn whose label gives about {S} stitches in 10 cm, circular or double-pointed needles in the size it suggests, a stitch marker, a blunt needle, scissors'], hook:['İp ve etikette önerilen tığ (denemede 10 cm yaklaşık {S} ilmek), ilmek işaretleyici, küt uçlu iğne, makas','Yarn and the hook its label suggests (about {S} stitches in 10 cm on the swatch), a stitch marker, a blunt needle, scissors'] };
