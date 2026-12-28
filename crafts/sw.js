@@ -1,5 +1,6 @@
 // Network first, cache as the offline copy. Only this folder's own files.
-const C = 'crafts-3', F = ['./', 'index.html', 'app.js', 'patterns.js', 'patterns-gen.js', 'models.js', 'models-more.js', 'guide.js', 'icon.svg', 'manifest.webmanifest'];
+const C = 'crafts-4', F = ['./', 'index.html', 'app.js', 'patterns.js', 'patterns-gen.js', 'models.js', 'models-more.js', 'guide.js', 'anim.js', 'extra.js', 'lib/pdf.js', 'lib/pdf.worker.js', 'icon.svg', 'manifest.webmanifest',
+  ...['LiberationSans-Regular', 'LiberationSans-Bold', 'LiberationSans-Italic', 'LiberationSans-BoldItalic'].map(n => `lib/fonts/${n}.ttf`), ...['Dingbats', 'Fixed', 'FixedBold', 'FixedBoldItalic', 'FixedItalic', 'Serif', 'SerifBold', 'SerifBoldItalic', 'SerifItalic', 'Symbol'].map(n => `lib/fonts/Foxit${n}.pfb`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('crafts-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

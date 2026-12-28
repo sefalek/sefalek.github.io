@@ -116,6 +116,9 @@ li button{width:100%;text-align:start;background:none;border-radius:0;border-bot
 li button b{margin-inline-end:8px}
 li button[aria-current=true]{background:var(--gold);color:#2b0d18}
 #msg{min-height:1.5em;margin:0;font-weight:700}
+#reader{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding:10px}#rview{overflow:auto;background:#8a7a80;touch-action:pan-x pan-y}#rsheet{position:relative;margin:0 auto;width:max-content;cursor:pointer}#rsheet canvas{display:block;background:#fff}
+#rband{position:absolute;inset-inline:0;background:rgb(255 214 64/.42);border-block:2px solid #c98a00;pointer-events:none}#rbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#rbar button{padding:6px 4px}#rgo{grid-column:span 2;min-height:64px;font-size:19px}#rcount{display:grid;place-items:center;font-size:30px;font-weight:800}#rless{grid-column:span 1}#rthin,#rthick{font-size:14px}#rmsg{margin:0}#rpage{flex:1;text-align:center;font-weight:700}
+#phimg{width:100%;max-height:55vh;object-fit:contain;border-radius:10px}#ansvg{width:100%;background:var(--soft);border-radius:10px}#ant{min-height:4.6em}.show{min-height:48px;margin:6px 0}.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.pics button{padding:6px;display:grid;gap:4px;font-size:14px;align-content:start}.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}#o-set label.file,#t-projects label.file{min-height:56px}
 @media(min-width:860px){main{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)}#stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column}#view{flex:1;height:auto}#panel{padding:24px 28px 48px}}
 </style>
 </head>
@@ -164,8 +167,11 @@ li button[aria-current=true]{background:var(--gold);color:#2b0d18}
 <section id="t-tools" class="page" hidden><div class="tabs four" role="tablist"><button role="tab" data-tool="count" data-t="counter"></button><button role="tab" data-tool="dict" data-t="dict"></button><button role="tab" data-tool="conv" data-t="conv"></button><button role="tab" data-tool="stash" data-t="stash"></button><button role="tab" data-tool="set" data-t="settings"></button></div>
 <div id="o-count" class="stack"><div id="counters" class="stack"></div><button id="addc" class="main" data-t="addCounter"></button></div>
 <div id="o-dict" class="stack" hidden></div><div id="o-conv" class="stack" hidden></div><div id="o-stash" class="stack" hidden></div><div id="o-set" class="stack" hidden></div></section>
-<section id="t-projects" class="page" hidden><button id="newp" class="main" data-t="newProject"></button><div id="plist" style="display:grid;gap:12px"></div><small data-t="local"></small></section>
+<section id="t-projects" class="page" hidden><div class="tabs" role="tablist" id="ptabs"><button role="tab" data-mine="projects"></button><button role="tab" data-mine="files"></button><button role="tab" data-mine="album"></button></div><div id="remind"></div><div id="q-files" class="stack" hidden></div><div id="q-album" class="stack" hidden></div><div id="q-projects" class="stack"><button id="newp" class="main" data-t="newProject"></button><div id="plist" style="display:grid;gap:12px"></div><small data-t="local"></small></div></section>
 <div id="focusv" hidden><div class="line"><button id="fclose" data-t="close"></button><button id="fwake" data-t="awake"></button><span id="awake" role="status"></span></div><p id="fno"></p><div id="ftx"></div><button id="fnext" data-t="nextRow"></button><button id="fprev" data-t="prevRow"></button></div>
+<div id="reader" hidden><div class="line"><button id="rclose"></button><button id="rprev">‹</button><span id="rpage" aria-live="polite"></span><button id="rnext">›</button><button id="rout">−</button><button id="rin">+</button></div><p id="rmsg" role="status"></p><div id="rview" tabindex="0"><div id="rsheet"><canvas id="rcv"></canvas><div id="rband"></div></div></div><div id="rbar"><button id="rup">↑</button><button id="rgo" class="main"></button><div id="rcount" aria-live="polite">0</div><button id="rless">−1</button><button id="rthin"></button><button id="rthick"></button></div></div>
+<dialog id="photo"><div class="stack"><img id="phimg" alt=""><label class="f"><span id="phl"></span><input id="phn" type="text" maxlength="120"></label><button id="phsave"></button><button id="phdel"></button><button id="phclose" class="main"></button></div></dialog>
+<dialog id="anim"><div class="stack"><h2 id="anh"></h2><svg id="ansvg" viewBox="0 0 200 128"></svg><p id="ant" aria-live="polite"></p><div class="line"><button id="anprev" class="grow"></button><button id="anplay" class="grow"></button><button id="annext" class="grow"></button></div><label class="check"><input id="anslow" type="checkbox"><span id="ansl"></span></label><button id="anclose" class="main"></button></div></dialog>
 <dialog id="buy"><div class="stack"><canvas id="bcv" width="328" height="328"></canvas><h2 id="bname"></h2><p id="btext"></p><button id="bone" class="main"></button><button id="ball"></button><button id="bno" data-t="close"></button></div></dialog>
 <div class="ad" id="adBottom" data-t="ad"></div>
 <script src="patterns.js"></script>
@@ -173,6 +179,8 @@ li button[aria-current=true]{background:var(--gold);color:#2b0d18}
 <script src="models.js"></script>
 <script src="models-more.js"></script>
 <script src="guide.js"></script>
+<script src="anim.js"></script>
 <script src="app.js"></script>
+<script src="extra.js"></script>
 </body>
 </html>

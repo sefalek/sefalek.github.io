@@ -8,7 +8,7 @@ const CRAFTS = {
   loom:{read:'top',mm:[1.3,1.6]}, fuse:{read:'top',mm:[5,5]}, latch:{read:'top',mm:[5,5]}, diamond:{read:'top',mm:[2.5,2.5]} };
 // To add a language: add a table here and an <option> in index.html.
 const T = {
-en: { projectsS:'Projects', tools:'Tools', kind:'Type', levelT:'Level', search:'Search', favs:'★ Favourites', mine:'My patterns', tech:'Technique', all:'All', dict:'Stitches', conv:'Sizes', stash:'My yarn', focus:'Start working (large view)', lefty:'I am left-handed', close:'Close', settings:'Settings', awake:'Keep the screen on', noawake:'This device does not allow it.', awakeHelp:'Off by default. When on, the screen does not turn off while the app is open. It uses more battery.', big:'Larger text', vib:'Vibrate when I move to the next row', theme:'Colours', themes:{'':'Same as the device',light:'Light',dark:'Dark'}, techs:{hook:'Crochet',knit:'Knitting, flat',round:'Knitting, in the round'},
+en: { projectsS:'Projects', tools:'Tools', kind:'Type', levelT:'Level', search:'Search', favs:'★ Favourites', mine:'My patterns', tech:'Technique', all:'All', dict:'Stitches', show:'▶ Watch how', conv:'Sizes', stash:'My yarn', focus:'Start working (large view)', lefty:'I am left-handed', close:'Close', settings:'Settings', awake:'Keep the screen on', noawake:'This device does not allow it.', awakeHelp:'Off by default. When on, the screen does not turn off while the app is open. It uses more battery.', big:'Larger text', vib:'Vibrate when I move to the next row', theme:'Colours', themes:{'':'Same as the device',light:'Light',dark:'Dark'}, techs:{hook:'Crochet',knit:'Knitting, flat',round:'Knitting, in the round'},
   found:n=>`${n} found`, none:'Nothing matches. Change the filters.', favAdd:'Add to favourites', buyOne:p=>`Unlock this pattern · ${p}`, buyAll:p=>`Unlock all patterns · ${p}`, buyText:'Test version: nothing is charged and the pattern opens at once. Real payment starts in the store app.', patLevel:'Pattern', locked:p=>`Costs ${p}`,
   place:'Put a pattern on it', placeHelp:(w,h)=>`The picture goes on an area of ${w} × ${h} stitches.`, placeW:'Pattern width (stitches)', placeGo:'Open the chart', placeBig:'This area is too large for a chart. Choose a smaller size or thicker yarn.',
   note:(m,p)=>`This chart is for ${m}, ${p.en}. ${p.r0?`Work ${p.r0} rows as written, then follow the chart from row 1.`:'Follow the chart from the first row.'} Work it in ${p.k?'stockinette':'single crochet'}.${p.e?` Knit ${p.e} extra stitches at each side in garter stitch; they are not on the chart.`:''} Colourwork tightens the fabric, so swatch in pattern.`, odd:'These numbers are unusual for this fabric. Did you mix up stitches and rows?', needles:'Knitting needles', hooks:'Crochet hooks', convHelp:'Old UK sizes can differ by maker. When in doubt, use the mm size.', terms3:['Turkish','US name','UK name'],
@@ -22,7 +22,7 @@ en: { projectsS:'Projects', tools:'Tools', kind:'Type', levelT:'Level', search:'
   width:'Width in squares', border:'Add a border', palette:'Colours', palHelp:'Tap a colour, then draw with it.', change:'Change the selected colour',
   sizeT:'Finished size', mmw:'Square width (mm)', mmh:'Square height (mm)', gaugeHelp:'These are starting values. Make a small swatch and measure one square to get the real size.', save:'Save image', copy:'Copy instructions',
   before:'Before you start', rows:'All rows', rowsHelp:'Tap a row to follow it on the chart.',
-  addCounter:'Add a counter', cname:'Counter', reset:'Reset', del:'Delete', sure:'Tap again to confirm', newProject:'New project', open:'Open', current:'Open now', local:'Projects are kept only in this browser on this device.', untitled:'Untitled',
+  addCounter:'Add a counter', cname:'Counter', reset:'Reset', del:'Delete', sure:'Tap again to confirm', newProject:'New project', open:'Open', current:'Open now', local:'Everything is kept only on this device. Save a backup from Settings.', untitled:'Untitled',
   row:(n,h)=>`Row ${n} of ${h}`, o:n=>`${n} open`, x:n=>`${n} filled`, size:(w,h,a,b)=>`${w} × ${h} squares, about ${a} × ${b} cm`,
   how:{ filet:(w,h,f)=>`US terms. Chain ${3*w+(f?3:5)}. The first dc of row 1 goes in the ${f?4:8}th chain from the hook. Open square: dc, ch 2, skip 2, dc. Filled square: 4 dc. Neighbouring squares share a dc. Start each later row with ch 3 if its first square is filled, or ch 5 if it is open.`,
     tapestry:w=>`US terms. Chain ${w+1}. Work row 1 from the 2nd chain: 1 sc per square, ${w} sc. Ch 1 and turn at the end of each row. Carry the unused colours inside the stitches.`,
@@ -34,7 +34,7 @@ en: { projectsS:'Projects', tools:'Tools', kind:'Type', levelT:'Level', search:'
     latch:(w,h)=>`You need a canvas of ${w} × ${h} holes plus a margin for the hem. One square is one knot.`,
     diamond:(w,h)=>`One square is one 2.5 mm drill. The chart has ${w*h} drills in total. Work a small area at a time so the glue stays clean.` },
   saved:'Image saved.', copied:'Instructions copied.', fail:'That did not work. Please try again.', badPhoto:'This file could not be opened as a photo.', full:'This device has no room left to save. Delete an old project.' },
-tr: { projectsS:'Projeler', tools:'Araçlar', kind:'Tür', levelT:'Zorluk', search:'Ara', favs:'★ Favoriler', mine:'Açık desenlerim', tech:'Teknik', all:'Hepsi', dict:'Teknikler', conv:'Numara', stash:'İplerim', focus:'Örmeye başla (büyük ekran)', lefty:'Solağım', close:'Kapat', settings:'Ayarlar', awake:'Ekran açık kalsın', noawake:'Bu cihaz buna izin vermiyor.', awakeHelp:'Normalde kapalıdır. Açarsanız uygulama açıkken ekran kararmaz. Pil daha çabuk biter.', big:'Yazılar büyük olsun', vib:'Sonraki sıraya geçince titresin', theme:'Renkler', themes:{'':'Cihazla aynı',light:'Açık',dark:'Koyu'}, techs:{hook:'Tığ',knit:'Düz şiş',round:'Daire şiş'},
+tr: { projectsS:'Projeler', tools:'Araçlar', kind:'Tür', levelT:'Zorluk', search:'Ara', favs:'★ Favoriler', mine:'Açık desenlerim', tech:'Teknik', all:'Hepsi', dict:'Teknikler', show:'▶ Nasıl yapıldığını izle', conv:'Numara', stash:'İplerim', focus:'Örmeye başla (büyük ekran)', lefty:'Solağım', close:'Kapat', settings:'Ayarlar', awake:'Ekran açık kalsın', noawake:'Bu cihaz buna izin vermiyor.', awakeHelp:'Normalde kapalıdır. Açarsanız uygulama açıkken ekran kararmaz. Pil daha çabuk biter.', big:'Yazılar büyük olsun', vib:'Sonraki sıraya geçince titresin', theme:'Renkler', themes:{'':'Cihazla aynı',light:'Açık',dark:'Koyu'}, techs:{hook:'Tığ',knit:'Düz şiş',round:'Daire şiş'},
   found:n=>`${n} sonuç`, none:'Uyan bir şey yok. Süzgeçleri değiştirin.', favAdd:'Favorilere ekle', buyOne:p=>`Bu deseni aç · ${p}`, buyAll:p=>`Tüm desenleri aç · ${p}`, buyText:'Deneme sürümü: ücret alınmaz, desen hemen açılır. Gerçek ödeme mağaza uygulamasında başlayacak.', patLevel:'Desen', locked:p=>`Ücreti ${p}`,
   place:'Üzerine desen koy', placeHelp:(w,h)=>`Resim ${w} × ${h} ilmeklik alana yerleşir.`, placeW:'Desen genişliği (ilmek)', placeGo:'Şemayı aç', placeBig:'Bu alan şema için çok büyük. Daha küçük beden veya daha kalın ip seçin.',
   note:(m,p)=>`Bu şema şunun için: ${m}, ${p.tr}. ${p.r0?`Tarifteki gibi ${p.r0} sıra örün, sonra şemayı 1. sıradan izleyin.`:'Şemayı ilk sıradan izleyin.'} ${p.k?'Düz örgüyle':'Sık iğneyle'} örülür.${p.e?` İki yanda ${p.e} ilmeklik haroşo kenar şemada yoktur, ayrıca örülür.`:''} Renkli örgü kumaşı daraltır; denemenizi desenli örün.`, odd:'Bu sayılar bu örgü için alışılmadık. İlmek ile sırayı karıştırmış olabilir misiniz?', needles:'Şişler', hooks:'Tığlar', convHelp:'Eski İngiliz numaraları üreticiye göre değişebilir. Emin değilseniz mm ölçüsünü kullanın.', terms3:['Türkçe','ABD adı','İngiltere adı'],
@@ -48,7 +48,7 @@ tr: { projectsS:'Projeler', tools:'Araçlar', kind:'Tür', levelT:'Zorluk', sear
   width:'Genişlik (kare)', border:'Kenarlık ekle', palette:'Renkler', palHelp:'Bir renge dokunun, sonra o renkle çizin.', change:'Seçili rengi değiştir',
   sizeT:'Bitmiş boyut', mmw:'Kare eni (mm)', mmh:'Kare boyu (mm)', gaugeHelp:'Bunlar başlangıç değerleridir. Gerçek boyut için küçük bir deneme yapıp bir kareyi ölçün.', save:'Resmi kaydet', copy:'Tarifi kopyala',
   before:'Başlamadan önce', rows:'Tüm sıralar', rowsHelp:'Bir sıraya dokunun, şemada takip edin.',
-  addCounter:'Sayaç ekle', cname:'Sayaç', reset:'Sıfırla', del:'Sil', sure:'Onay için tekrar dokunun', newProject:'Yeni proje', open:'Aç', current:'Şu an açık', local:'Projeler yalnızca bu cihazdaki bu tarayıcıda saklanır.', untitled:'Adsız',
+  addCounter:'Sayaç ekle', cname:'Sayaç', reset:'Sıfırla', del:'Sil', sure:'Onay için tekrar dokunun', newProject:'Yeni proje', open:'Aç', current:'Şu an açık', local:'Her şey yalnızca bu cihazda saklanır. Ayarlar bölümünden yedek alın.', untitled:'Adsız',
   row:(n,h)=>`Sıra ${n} / ${h}`, o:n=>`${n} boş`, x:n=>`${n} dolu`, size:(w,h,a,b)=>`${w} × ${h} kare, yaklaşık ${a} × ${b} cm`,
   how:{ filet:(w,h,f)=>`${3*w+(f?3:5)} zincir çekin. 1. sıranın ilk trabzanını tığdan itibaren ${f?4:8}. zincire yapın. Boş kare: 1 trabzan, 2 zincir, 2 atla, 1 trabzan. Dolu kare: 4 trabzan. Yan yana kareler bir trabzanı paylaşır. Sonraki sıralara ilk kare doluysa 3, boşsa 5 zincirle başlayın.`,
     tapestry:w=>`${w+1} zincir çekin. 1. sıraya tığdan itibaren 2. zincirden başlayın: her kareye 1 sık iğne, toplam ${w}. Her sıra sonunda 1 zincir çekip dönün. Kullanmadığınız ipleri ilmeklerin içinde taşıyın.`,
@@ -64,7 +64,7 @@ tr: { projectsS:'Projeler', tools:'Araçlar', kind:'Tür', levelT:'Zorluk', sear
 const KEY='crafts-v1', PK='crafts-p-';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fresh=(craft='filet')=>({id:uid(),name:'',craft,src:'motif',motif:'heart',text:'LOVE',w:41,border:true,thr:50,inv:false,n:6,mm:{},row:0,sel:1,photo:null,g:null});
-let A={fav:[],own:[],all:false,left:false,awake:false,big:false,vib:false,theme:'',tool:'count',stash:[],models:{},lang:(navigator.language||'en').startsWith('tr')?'tr':'en',tab:'gallery',cur:null,ids:[],counters:[{n:'',v:0}]}, S=fresh();
+let A={fav:[],own:[],all:false,left:false,awake:false,big:false,vib:false,theme:'',tool:'count',backupAt:0,reminded:0,stash:[],models:{},lang:(navigator.language||'en').startsWith('tr')?'tr':'en',tab:'gallery',cur:null,ids:[],counters:[{n:'',v:0}]}, S=fresh();
 let photo=null, zoom=10, fitted=true, past=[], future=[];
 const t=()=>T[A.lang], C=()=>CRAFTS[S.craft], mm=()=>S.mm[S.craft]||C().mm, ratio=()=>mm()[1]/mm()[0], two=()=>S.craft==='filet';
 const LET=i=>String.fromCharCode(65+i);
@@ -177,7 +177,7 @@ function setZoom(z,px=view.clientWidth/2,py=view.clientHeight/2) { // keeps the 
 function showRow() { const q=squares(S.row), [i,yy]=q[q.length>>1], y=(yy+1.3)*zoom*ratio(), X=(i+1.3)*zoom, H=view.clientHeight, W=view.clientWidth; if (cv.offsetHeight>H&&(y<view.scrollTop+zoom||y>view.scrollTop+H-zoom)) view.scrollTop=y-H/2; if (C().read==='c2c'&&cv.offsetWidth>W&&(X<view.scrollLeft||X>view.scrollLeft+W)) view.scrollLeft=X-W/2; }
 
 /* ---------- saving ---------- */
-const put=(k,v)=>{ try { localStorage.setItem(k,JSON.stringify(v)); return true; } catch { return false; } }, get=k=>{ try { return JSON.parse(localStorage.getItem(k)||'null'); } catch { return null; } };
+let dead=false; const put=(k,v)=>{ if (dead) return true; try { localStorage.setItem(k,JSON.stringify(v)); return true; } catch { return false; } }, get=k=>{ try { return JSON.parse(localStorage.getItem(k)||'null'); } catch { return null; } };
 let saveT; const flush=()=>{ clearTimeout(saveT); saveT=0; if (!A.ids.includes(S.id)) A.ids.unshift(S.id); A.cur=S.id; if (!(put(PK+S.id,S)&&put(KEY,A))) $('msg').textContent=t().full; }, save=()=>{ clearTimeout(saveT); saveT=setTimeout(flush,250); };
 addEventListener('pagehide',()=>saveT&&flush());
 const snap=()=>({craft:S.craft,panel:S.panel||null,g:{...S.g,c:S.g.c.slice(),p:S.g.p.slice()}}), remember=g=>{ past.push(g); if (past.length>60) past.shift(); future=[]; };
@@ -216,12 +216,13 @@ function gallery() {
   const L=li(), craft=A.pick||S.craft, out=[], q=norm(G.q); let n=0; $('gcraft').value=craft; seen.disconnect();
   for (const g in GROUPS) { if (G.group&&G.group!==g) continue; const all=PATTERNS.filter(e=>e[3]===g&&(!G.fav||A.fav.includes('p:'+e[0]))&&(!G.free||opened(e[0]))&&(!q||norm(e[1]+' '+e[2]+' '+GROUPS[g].join(' ')).includes(q))&&(!G.level||level(e[0])===+G.level)).sort((a,b)=>FREE.includes(b[0])-FREE.includes(a[0])); if (!all.length) continue; n+=all.length; out.push(el('h2',{textContent:`${GROUPS[g][L]} (${all.length})`}));
     for (const e of all) { const k=e[0], b=el('button',{className:'tile'}), c=el('canvas',{width:164,height:164}); c.setAttribute('aria-hidden','true'); c.dataset.k=k; seen.observe(c); b.append(c,e[1+L]); b.dataset.k=k; const cell=el('div',{className:'cell'},b,star('p:'+k,e[1+L])); if (!opened(k)) { cell.append(el('span',{className:'tag',textContent:money(PRICE)})); b.setAttribute('aria-label',`${e[1+L]}. ${t().locked(money(PRICE))}`); } out.push(cell); } }
-  $('gal').replaceChildren(...out); $('gcount').textContent=n?t().found(num(n)):t().none; $('buyall').hidden=A.all; $('buyall').textContent=t().buyAll(money(PRICE_ALL)); $('gfav').setAttribute('aria-pressed',G.fav); $('gfree').setAttribute('aria-pressed',G.free);
+  $('gal').replaceChildren(...out); $('gcount').textContent=n?t().found(num(n)):t().none; $('buyall').hidden=A.all; $('buyall').textContent=t().buyAll(cost('all')); $('gfav').setAttribute('aria-pressed',G.fav); $('gfree').setAttribute('aria-pressed',G.free);
 }
 let wanted=null, after=null;
-function shop(k,then) { wanted=k; after=then; const e=k&&PAT.get(k), c=$('bcv'); c.hidden=$('bone').hidden=!e; if (e) { drawThumb(c,k,A.pick||S.craft); $('bone').textContent=t().buyOne(money(PRICE)); } $('bname').textContent=e?e[1+li()]:t().gallery; $('btext').textContent=t().buyText; $('ball').textContent=t().buyAll(money(PRICE_ALL)); $('ball').className=e?'':'main'; $('buy').showModal(); }
-// The store app replaces this one function with the real purchase and calls grant() only after the store confirms it.
-const pay=(what,grant)=>grant();
+function shop(k,then) { wanted=k; after=then; const e=k&&PAT.get(k), c=$('bcv'); c.hidden=$('bone').hidden=!e; if (e) { drawThumb(c,k,A.pick||S.craft); $('bone').textContent=t().buyOne(cost(k)); } $('bname').textContent=e?e[1+li()]:t().gallery; $('btext').textContent=window.CRAFTS.shopText?.()||t().buyText; if (k) window.CRAFTS.wantPrice?.(k); $('ball').textContent=t().buyAll(cost('all')); $('ball').className=e?'':'main'; if (!$('buy').open) $('buy').showModal(); }
+// In the store app Google Play takes the payment and grant() runs only after it is confirmed (extra.js). On the test page it opens at once.
+const pay=(what,grant)=>window.CRAFTS.pay?window.CRAFTS.pay(what,grant):grant();
+const cost=k=>window.CRAFTS?.price?.(k)||money(k==='all'?PRICE_ALL:PRICE);
 const granted=()=>{ $('buy').close(); save(); language(); const f=after; after=null; f&&f(); };
 $('bone').onclick=()=>pay(wanted,()=>{ if (!A.own.includes(wanted)) A.own.push(wanted); granted(); }); $('ball').onclick=()=>pay('all',()=>{ A.all=true; granted(); }); $('bno').onclick=()=>$('buy').close(); $('buyall').onclick=()=>shop(null);
 function openPattern(k) { const p=fresh(A.pick||S.craft); p.motif=k; p.name=PAT.get(k)[1+li()]; p.auto=true;
@@ -307,19 +308,19 @@ function projects() {
 const valid=p=>p&&CRAFTS[p.craft]&&p.g&&Array.isArray(p.g.p)&&p.g.c.length===p.g.w*p.g.h;
 async function loadPhoto(url) { const im=new Image(); im.src=url; await im.decode(); const k=Math.min(1,600/Math.max(im.naturalWidth,im.naturalHeight)), [c,x]=canvas(Math.max(1,im.naturalWidth*k|0),Math.max(1,im.naturalHeight*k|0)); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); return c; }
 function openProject(p,drop) { if (!drop) flush(); S={...fresh(),...p}; past=[]; future=[]; photo=null; session=null; const id=S.id; if (S.photo) loadPhoto(S.photo).then(c=>{ if (S.id===id) photo=c; }).catch(()=>{}); if (!valid(S)) S.g=build(); showTab('chart'); fit(); texts(); flush(); projects(); }
-function showTab(k) { A.tab=k; controls(); if (k==='projects') { flush(); projects(); } if (k==='chart') fitted?fit():redraw(); save(); }
+function showTab(k) { A.tab=k; controls(); if (k==='projects') { flush(); projects(); } window.CRAFTS?.shown?.(k); if (k==='chart') fitted?fit():redraw(); save(); }
 
 /* ---------- tools: stitches, sizes, yarn ---------- */
 function tools() {
   const L=li(); if (!['count','dict','conv','stash','set'].includes(A.tool)) A.tool='count'; for (const k of ['count','dict','conv','stash','set']) $('o-'+k).hidden=k!==A.tool; document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tool===A.tool));
-  $('o-dict').replaceChildren(...Object.keys(DICTG).flatMap(g=>[el('h2',{textContent:DICTG[g][L]}),...DICT.filter(d=>d[0]===g).map(d=>el('div',{className:'dict',innerHTML:`<svg viewBox="0 0 40 40" aria-hidden="true">${SYM[d[1]]}</svg>`},el('div',{},el('h3',{textContent:d[2+L]}),el('ol',{},...d[4+L].map(x=>el('li',{textContent:x}))))))]));
+  $('o-dict').replaceChildren(...Object.keys(DICTG).flatMap(g=>[el('h2',{textContent:DICTG[g][L]}),...DICT.filter(d=>d[0]===g).map(d=>el('div',{className:'dict',innerHTML:`<svg viewBox="0 0 40 40" aria-hidden="true">${SYM[d[1]]}</svg>`},el('div',{},el('h3',{textContent:d[2+L]}),el('button',{className:'show',textContent:t().show,onclick:e=>window.CRAFTS.animate(d,e.target)}),el('ol',{},...d[4+L].map(x=>el('li',{textContent:x}))))))]));
   const table=(head,rows)=>el('table',{},el('thead',{},el('tr',{},...head.map(x=>el('th',{textContent:x})))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(x=>el('td',{textContent:x===''?'–':typeof x==='number'?num(x,2):x}))))));
   $('o-conv').replaceChildren(el('h2',{textContent:t().needles}),table(['mm','US','UK'],NEEDLES),el('h2',{textContent:t().hooks}),table(['mm','US','UK'],HOOKS),el('small',{textContent:t().convHelp}),table(t().terms3,TERMS)); yarns(); settings();
 }
 function settings() {
   const box=(k,id,run,help)=>{ const i=el('input',{type:'checkbox',id,checked:A[k]}); i.onchange=()=>{ A[k]=i.checked; run&&run(); save(); }; return el('div',{},el('label',{className:'check'},i,el('span',{textContent:t()[id==='left'?'lefty':k]})),...(help?[el('small',{textContent:help})]:[])); };
   const th=el('select',{id:'theme'}); th.append(...Object.entries(t().themes).map(([v,x])=>el('option',{value:v,textContent:x}))); th.value=A.theme; th.onchange=()=>{ A.theme=th.value; look(); save(); };
-  $('o-set').replaceChildren(box('awake','setawake',wake,t().awakeHelp),box('left','left',()=>{ redraw(); texts(); }),box('big','big',look),...(navigator.vibrate?[box('vib','vib')]:[]),el('label',{className:'f'},el('span',{textContent:t().theme}),th)); look();
+  $('o-set').replaceChildren(box('awake','setawake',wake,t().awakeHelp),box('left','left',()=>{ redraw(); texts(); }),box('big','big',look),...(navigator.vibrate?[box('vib','vib')]:[]),el('label',{className:'f'},el('span',{textContent:t().theme}),th),el('div',{id:'backup',className:'stack'})); look(); window.CRAFTS?.backup?.();
 }
 const look=()=>{ const r=document.documentElement; A.theme?r.dataset.theme=A.theme:delete r.dataset.theme; A.big?r.dataset.big=1:delete r.dataset.big; $('fwake').setAttribute('aria-pressed',A.awake); };
 function yarns() {
@@ -332,7 +333,7 @@ function yarns() {
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{ A.tool=b.dataset.tool; tools(); save(); });
 /* ---------- working view: one row at a time, screen stays on ---------- */
 // only when the user has switched it on; the system drops the lock whenever the app is hidden, so it is asked for again
-let lock=null; async function wake() { $('awake').textContent=''; $('fwake').setAttribute('aria-pressed',A.awake); const old=lock; lock=null; old?.release().catch(()=>{}); if (!A.awake||document.hidden) return; try { const l=await navigator.wakeLock.request('screen'); if (!A.awake||lock) l.release(); else lock=l; } catch { $('awake').textContent=t().noawake; } }
+let lock=null; async function wake() { $('awake').textContent=''; $('fwake').setAttribute('aria-pressed',A.awake); const old=lock; lock=null; old?.release().catch(()=>{}); if (window.CraftsNative) return window.CraftsNative.keepOn(A.awake); if (!A.awake||document.hidden) return; try { const l=await navigator.wakeLock.request('screen'); if (!A.awake||lock) l.release(); else lock=l; } catch { $('awake').textContent=t().noawake; } }
 $('fwake').onclick=()=>{ A.awake=!A.awake; wake(); settings(); save(); };
 function focusDraw() { if ($('focusv').hidden) return; $('fno').textContent=`${t().row(S.row+1,rowCount())} ${arrow(S.row)}`; $('ftx').replaceChildren(...runs(S.row).map(q=>two()?el('span',{textContent:word(q)}):el('span',{},q[1]+' ',chip(q[0])))); $('fprev').disabled=!S.row; $('fnext').disabled=S.row===rowCount()-1; }
 $('focus').onclick=()=>{ $('focusv').hidden=false; focusDraw(); $('fnext').focus(); }; const unfocus=()=>{ $('focusv').hidden=true; };
@@ -386,14 +387,15 @@ view.addEventListener('touchend',()=>tp=null);
 view.addEventListener('wheel',e=>{ if (e.ctrlKey||e.metaKey) { e.preventDefault(); const v=view.getBoundingClientRect(); setZoom(zoom*Math.exp(-e.deltaY/300),e.clientX-v.left,e.clientY-v.top); } },{passive:false});
 
 
+// one way to save a file: the store app, the claude.ai test page, or a normal browser
+async function saveFile(name,blob) { if (window.CraftsNative) return window.CRAFTS.nativeSave(name,blob); const dl=window.claude?.use?await window.claude.use('downloads'):null; if (dl) return dl.save({filename:name,data:blob}); const a=el('a',{href:URL.createObjectURL(blob),download:name}); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); }
 $('copy').onclick=async()=>{ const n=counts(), s=[S.name||t().title,t().crafts[S.craft],sizeText(),howText(),'',...(two()?[]:[...S.g.p.map((q,v)=>`${LET(v)} ${q}: ${n[v]}`),'']),...Array.from({length:rowCount()},(_,r)=>`${r+1} ${arrow(r)} ${rowText(r)}`)].join('\n'); try { await navigator.clipboard.writeText(s); $('msg').textContent=t().copied; } catch { $('msg').textContent=t().fail; } };
 $('png').onclick=async()=>{ try { const c=el('canvas'), z=Math.max(24,24/ratio()), per=Math.max(1,Math.floor((S.g.w*z+1.6*z)/170)); paint(c,z,false,true,two()?0:Math.ceil(S.g.p.length/per)*40+16);
-    const blob=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png')), dl=window.claude?.use?await window.claude.use('downloads'):null;
-    if (dl) await dl.save({filename:'chart.png',data:blob}); else { const a=el('a',{href:URL.createObjectURL(blob),download:'chart.png'}); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+    const blob=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png')); await saveFile('chart.png',blob);
     $('msg').textContent=t().saved; } catch { $('msg').textContent=t().fail; } };
 
 /* ---------- start ---------- */
-{ const a=get(KEY); if (a&&T[a.lang]&&Array.isArray(a.ids)&&Array.isArray(a.counters)) { A={...A,...a}; if (A.tab==='count') A.tab='tools'; for (const k of ['fav','own','stash']) if (!Array.isArray(A[k])) A[k]=[]; } const p=A.cur&&get(PK+A.cur); if (valid(p)) S={...S,...p}; }
+{ const a=get(KEY); if (a&&T[a.lang]&&Array.isArray(a.ids)&&Array.isArray(a.counters)) { for (const k in A) if (k!=='cur'&&k in a&&(typeof a[k]!==typeof A[k]||Array.isArray(a[k])!==Array.isArray(A[k])||a[k]===null)) delete a[k]; A={...A,...a}; if (A.tab==='count') A.tab='tools'; for (const k of ['fav','own','stash']) if (!Array.isArray(A[k])) A[k]=[]; } const p=A.cur&&get(PK+A.cur); if (valid(p)) S={...S,...p}; }
 if (S.photo) loadPhoto(S.photo).then(c=>photo=c).catch(()=>{});
 if (!S.g) S.g=build(); language(); fit(); texts();
 const ro=new ResizeObserver(()=>{ if (fitted) fit(); }); ro.observe(view);
@@ -401,4 +403,6 @@ const mo=new MutationObserver(redraw); mo.observe(document.documentElement,{attr
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
 if ('serviceWorker' in navigator&&location.hostname==='sefalek.github.io') navigator.serviceWorker.register('sw.js').catch(()=>{});
 wake();
+// what extra.js (recipes, album, backup, store app) needs from here
+window.CRAFTS={A:()=>A,el,twice,save,saveFile,num,get:k=>get(k),KEY,PK,flush,stop:()=>{ clearTimeout(saveT); saveT=0; dead=true; },refresh:()=>{ language(); texts(); look(); },open:showTab,repaint:()=>{ if ($('buy').open) shop(wanted,after); gallery(); }, setOwned:(own,all)=>{ A.own=own; A.all=all; save(); language(); texts(); }};
 }
