@@ -15,6 +15,7 @@ import com.android.billingclient.api.QueryPurchasesParams;
 
 import org.json.JSONArray;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -39,21 +40,31 @@ class Shop {
         }).build();
     }
 
-    void start() { started = true; connect(() -> { refresh(); want("no_ads"); }, () -> { }); }
+    void start() { started = true; refresh(); want("no_ads"); }
     void close() { play.endConnection(); }
     private void say(String k) { app.js("CRAFTS.playSay('" + k + "')"); }
 
+    // one connection attempt at a time; whoever asks meanwhile waits for the same answer
+    private final List<Runnable[]> waiting = new ArrayList<>();
     private void connect(Runnable then, Runnable failed) {
         if (play.isReady()) { then.run(); return; }
+        synchronized (waiting) { waiting.add(new Runnable[]{then, failed}); if (waiting.size() > 1) return; }
         play.startConnection(new BillingClientStateListener() {
-            @Override public void onBillingSetupFinished(BillingResult r) { (r.getResponseCode() == BillingResponseCode.OK ? then : failed).run(); }
-            @Override public void onBillingServiceDisconnected() { }
+            @Override public void onBillingSetupFinished(BillingResult r) { answer(r.getResponseCode() == BillingResponseCode.OK ? 0 : 1); }
+            @Override public void onBillingServiceDisconnected() { answer(1); }
         });
+    }
+    private void answer(int which) {
+        List<Runnable[]> all;
+        synchronized (waiting) { all = new ArrayList<>(waiting); waiting.clear(); }
+        for (Runnable[] w : all) w[which].run();
     }
 
     /** Tells the page everything this Google account owns. When Play does not answer, nothing changes. */
     void refresh() {
-        if (!started || !play.isReady()) return;
+        if (started) connect(this::read, () -> { });
+    }
+    private void read() {
         play.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(ProductType.INAPP).build(), (r, list) -> {
             if (r.getResponseCode() != BillingResponseCode.OK) return;
             JSONArray own = new JSONArray();

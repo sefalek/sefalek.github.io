@@ -1,5 +1,9 @@
 package com.sefalek.crafts;
 
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.AdListener;
+import android.content.pm.PackageInfo;
+import android.app.AlertDialog;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
@@ -61,7 +65,7 @@ public class MainActivity extends Activity {
     private Shop shop;
     private FrameLayout top, bottom;
     private final List<AdView> ads = new ArrayList<>();
-    private boolean adsStarted, adFree;
+    private boolean adsStarted, adFree, typing, busy, topFull, bottomFull;
     private volatile String go = "";
     private boolean pageReady;
     private volatile boolean adOptions;
@@ -78,6 +82,9 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         top = slot();
         bottom = slot();
+        int gap = Math.round(8 * getResources().getDisplayMetrics().density);
+        top.setPadding(0, 0, 0, gap);
+        bottom.setPadding(0, gap, 0, 0);
         root.addView(top);
         web = new WebView(this);
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -86,6 +93,8 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 v.setPadding(i.left, i.top, i.right, i.bottom);
+                typing = in.isVisible(WindowInsets.Type.ime());
+                showAds();
             } else v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
             return in;
         });
@@ -104,15 +113,27 @@ public class MainActivity extends Activity {
         });
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         web.loadUrl(HOME);
+        oldWeb();
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         if (!adFree) askConsent();
     }
 
     /** A tap on a reminder: the page opens what the reminder was about, as soon as it is loaded. */
-    private void follow(Intent i) { String g = i == null ? null : i.getStringExtra("go"); if (g != null) { go = g; if (pageReady) sendGo(); } }
+    private void follow(Intent i) { String g = i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0 ? null : i.getStringExtra("go"); if (g != null) { i.removeExtra("go"); go = g; if (pageReady) sendGo(); } }
     private void sendGo() { if (!go.isEmpty()) { js("CRAFTS.follow(" + JSONObject.quote(go) + ")"); go = ""; } }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); follow(i); }
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] answers) { super.onRequestPermissionsResult(code, names, answers); if (code == ASK_NOTES) js("CRAFTS.notesAnswer()"); }
+
+    /** The page needs a web component from 2023 or newer; an older one would show a broken page without a word. */
+    private void oldWeb() {
+        PackageInfo p = Build.VERSION.SDK_INT >= 26 ? WebView.getCurrentWebViewPackage() : null;
+        int v = 111;
+        try { if (p != null) v = Integer.parseInt(p.versionName.split("\\.")[0]); } catch (RuntimeException ignored) { }
+        if (v >= 111) return;
+        new AlertDialog.Builder(this).setMessage(R.string.old_web).setPositiveButton("Google Play", (d, w) -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + p.packageName))); } catch (RuntimeException ignored) { }
+        }).setNegativeButton(android.R.string.cancel, null).show();
+    }
 
     private FrameLayout slot() { FrameLayout f = new FrameLayout(this); f.setVisibility(View.GONE); return f; }
 
@@ -241,6 +262,7 @@ public class MainActivity extends Activity {
         }
         private boolean write(FileOutputStream o, String b64) { try { o.write(Base64.decode(b64, Base64.DEFAULT)); return true; } catch (IOException | RuntimeException e) { return false; } }
         @JavascriptInterface public void keepOn(boolean on) { runOnUiThread(() -> { if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
+        @JavascriptInterface public void busy(boolean yes) { runOnUiThread(() -> { busy = yes; showAds(); }); }
         @JavascriptInterface public void ready() { shop.start(); runOnUiThread(() -> { pageReady = true; sendGo(); }); }
         @JavascriptInterface public void setNotes(String plan) { Notes.set(getApplicationContext(), plan); }
         @JavascriptInterface public boolean canNotes() { return Notes.allowed(MainActivity.this); }
@@ -274,6 +296,7 @@ public class MainActivity extends Activity {
             ads.clear();
             adsStarted = false;
             for (FrameLayout f : new FrameLayout[]{top, bottom}) { f.removeAllViews(); f.setVisibility(View.GONE); }
+            topFull = bottomFull = false;
         });
     }
     private void startAds() {
@@ -282,6 +305,11 @@ public class MainActivity extends Activity {
         adsStarted = true;
         new Thread(() -> MobileAds.initialize(this, st -> runOnUiThread(() -> { if (adFree) { adsStarted = false; return; } banner(top, R.string.ad_top); banner(bottom, R.string.ad_bottom); }))).start();
     }
+    /** No empty bars without an ad, and no banner next to buttons that are tapped again and again (working view, recipe reader, keyboard). */
+    private void showAds() {
+        top.setVisibility(topFull && !adFree ? View.VISIBLE : View.GONE);
+        bottom.setVisibility(bottomFull && !adFree && !typing && !busy ? View.VISIBLE : View.GONE);
+    }
     private void banner(FrameLayout where, int unit) {
         if (isDestroyed()) return;
         AdView a = new AdView(this);
@@ -289,8 +317,14 @@ public class MainActivity extends Activity {
         a.setAdUnitId(getString(unit));
         ads.add(a);
         where.addView(a, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL));
-        where.setMinimumHeight(AdSize.BANNER.getHeightInPixels(this));
-        where.setVisibility(View.VISIBLE);
+        a.setAdListener(new AdListener() {
+            @Override public void onAdLoaded() { full(true); }
+            @Override public void onAdFailedToLoad(LoadAdError e) { full(false); }
+            private void full(boolean yes) { if (where == top) topFull = yes; else bottomFull = yes; showAds(); }
+        });
+        where.setMinimumHeight(AdSize.BANNER.getHeightInPixels(this) + where.getPaddingTop() + where.getPaddingBottom());
+        if (where == top) topFull = true; else bottomFull = true; // the place is kept from the start, so nothing jumps under a finger
+        showAds();
         a.loadAd(new AdRequest.Builder().build());
     }
 }

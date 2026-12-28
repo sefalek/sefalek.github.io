@@ -20,7 +20,7 @@ jobs:
         run: node crafts/check.cjs && node crafts/check-anim.cjs && node crafts/check-lang.cjs
       - name: Build and lint
         working-directory: crafts-android
-        run: ./gradlew assembleDebug lintDebug bundleRelease --console=plain
+        run: ./gradlew assembleDebug lintDebug bundleRelease -PtestAds --console=plain
       - name: Start a phone
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules

@@ -268,3 +268,4 @@ details.card{display:block;padding:4px 16px}details.card[open]{padding-bottom:16
 h1,h2,h3,.cats button,button,b{overflow-wrap:anywhere;hyphens:auto}
 .cats button{font-size:clamp(11.5px,3.5vw,15px)}
 #model th{font-size:13px;overflow-wrap:anywhere}#model :is(td,th){padding-inline:6px}
+[dir=rtl] :is(#rowtx,#ftx,#list button){direction:ltr;unicode-bidi:isolate;text-align:right}.cell .tag svg.i{width:16px;height:16px}

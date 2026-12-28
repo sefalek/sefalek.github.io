@@ -38,7 +38,7 @@ public class Notes extends BroadcastReceiver {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         JSONObject p = read(c);
         JSONArray times = p.optJSONArray("times");
-        if (!p.optBoolean("on") || times == null || times.length() == 0) { am.cancel(alarm(c, 0)); return; }
+        if (!p.optBoolean("on") || !allowed(c) || times == null || times.length() == 0) { am.cancel(alarm(c, 0)); return; }
         long now = System.currentTimeMillis(), best = Long.MAX_VALUE;
         int slot = 0;
         for (int i = 0; i < times.length(); i++) {
@@ -57,12 +57,17 @@ public class Notes extends BroadcastReceiver {
         JSONArray items = read(c).optJSONArray("items");
         if (items == null || items.length() == 0 || !allowed(c)) return;
         Calendar now = Calendar.getInstance();
-        JSONObject n = items.optJSONObject((now.get(Calendar.DAY_OF_YEAR) * 3 + slot) % items.length());
+        int at = (now.get(Calendar.DAY_OF_YEAR) * 3 + slot) % items.length();
+        JSONObject n = items.optJSONObject(at);
+        // after a week without opening the app its numbers about the project are old: show the next text, a lesson, instead
+        if (n != null && n.has("p") && System.currentTimeMillis() > read(c).optLong("until")) n = items.optJSONObject((at + 1) % items.length());
         if (n == null) return;
         NotificationManager m = c.getSystemService(NotificationManager.class);
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
-            m.createNotificationChannel(new NotificationChannel(CHANNEL, c.getString(R.string.reminders), NotificationManager.IMPORTANCE_DEFAULT));
+            NotificationChannel ch = new NotificationChannel(CHANNEL, c.getString(R.string.reminders), NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setSound(null, null); // three times a day, so without a sound
+            m.createNotificationChannel(ch);
             b = new Notification.Builder(c, CHANNEL);
         } else b = old(c);
         Intent open = new Intent(c, MainActivity.class).putExtra("go", n.optString("go")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

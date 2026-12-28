@@ -104,7 +104,7 @@ async function unpack(file) {
 async function restore(b) {
   // the files are copied into memory first, so that a source that disappears cannot leave half a restore
   const copy=async q=>new Blob([await q.arrayBuffer()],{type:q.type}); for (const p of b.photos) p.blob=await copy(p.blob); for (const d of b.docs) for (let i=0;i<d.blobs.length;i++) d.blobs[i]=await copy(d.blobs[i]);
-  const cur=C.get(C.KEY)||{}, a=JSON.parse(b.ls[C.KEY]); a.own=Array.isArray(cur.own)?cur.own:[]; a.noads=!!cur.noads; b.ls[C.KEY]=JSON.stringify(a); C.stop();
+  const cur=C.get(C.KEY)||{}, a=JSON.parse(b.ls[C.KEY]); a.own=Array.isArray(cur.own)?cur.own:[]; a.noads=!!cur.noads; if (a.notify&&!(N&&N.canNotes())) { a.notify.on=false; a.notify.asked=false; } b.ls[C.KEY]=JSON.stringify(a); C.stop();
   const old={}; for (let i=localStorage.length;i--;) { const k=localStorage.key(i); if (k===C.KEY||k.startsWith(C.PK)) old[k]=localStorage.getItem(k); }
   const write=o=>{ for (const k of Object.keys({...old,...b.ls})) localStorage.removeItem(k); for (const k in o) localStorage.setItem(k,o[k]); };
   try { write(b.ls); await tx(['docs','state','photos'],'readwrite',f=>{ for (const s of ['docs','state','photos']) { f(s).clear(); b[s].forEach(v=>f(s).put(v)); } }); } catch (e) { write(old); throw e; }
@@ -140,14 +140,15 @@ const send=async(blob,chunk)=>{ for (let i=0;i<blob.size;i+=393216) chunk(await 
 let savedCb=null; C.nativeSave=async(name,blob)=>{ if (!N.saveStart(name)) throw new Error('save'); await send(blob,c=>{ if (!N.saveChunk(c)) throw new Error('save'); }); const done=new Promise((ok,no)=>{ savedCb=v=>v?ok():no(new Error('save')); }); N.saveEnd(); return done; }; C.nativeSaved=v=>{ savedCb?.(v); savedCb=null; };
 /* ---------- three reminders a day (phone app only) ---------- */
 // the page writes the texts of the next seven days; the app shows them at the chosen times, also when it is closed
-const tell=()=>{ const n=A().notify; if (N?.setNotes) N.setNotes(JSON.stringify({on:n.on,times:n.times.map(v=>+v.slice(0,2)*60+ +v.slice(3)),items:C.ideas(x())})); };
+const tell=()=>{ const n=A().notify; if (N?.setNotes) N.setNotes(JSON.stringify({on:n.on,until:Date.now()+7*864e5,times:n.times.map(v=>+v.slice(0,2)*60+ +v.slice(3)),items:C.ideas(x())})); };
 C.wantNotes=yes=>{ const n=A().notify; n.asked=true; n.on=yes; C.save(); if (yes&&N&&!N.canNotes()) N.askNotes(); tell(); C.notify(); C.screen(A().tab); };
 C.notesAnswer=()=>C.notify();
 C.notify=()=>{ const box=$('notify'), n=A().notify, q=x(); if (!box) return; const on=el('input',{type:'checkbox',id:'noton',checked:n.on}); on.onchange=()=>C.wantNotes(on.checked);
-  box.replaceChildren(el('label',{className:'check'},on,el('span',{textContent:q.nOn})),el('small',{textContent:q.nHelp}),el('div',{className:'times',hidden:!n.on},...n.times.map((v,i)=>{ const f=el('input',{type:'time',id:'nt'+i,value:v}); f.onchange=()=>{ if (f.value) { n.times[i]=f.value.slice(0,5); C.save(); tell(); } else f.value=n.times[i]; }; return el('label',{className:'f'},el('span',{textContent:q.nTime[i]}),f); })),
+  box.replaceChildren(el('label',{className:'check'},on,el('span',{textContent:q.nOn})),el('small',{textContent:q.nHelp}),el('div',{className:'times',hidden:!n.on},...n.times.map((v,i)=>{ const f=el('input',{type:'time',id:'nt'+i,value:v}); f.onchange=()=>{ if (f.value&&!n.times.includes(f.value.slice(0,5))) { n.times[i]=f.value.slice(0,5); C.save(); tell(); } else f.value=n.times[i]; }; return el('label',{className:'f'},el('span',{textContent:q.nTime[i]}),f); })),
     ...(!N?[el('small',{textContent:q.nWeb})]:n.on&&!N.canNotes()?[el('p',{className:'ok',textContent:q.nNo}),el('button',{textContent:q.nSet,onclick:()=>N.noteSettings()})]:n.on?[el('button',{id:'ntry',textContent:q.nTry,onclick:()=>N.tryNote()})]:[])); };
 if (N) {
   document.querySelectorAll('.ad').forEach(a=>{ a.style.display='none'; }); // the app shows real ads around the page
+  if (N.busy) { let was=false; const see=()=>{ const v=!$('focusv').hidden||!$('reader').hidden; if (v!==was) N.busy(was=v); }, o=new MutationObserver(see); for (const id of ['focusv','reader']) o.observe($(id),{attributes:true,attributeFilter:['hidden']}); } // no banner next to the row buttons
   // the phone's back button: closes what is open; false = nothing left to close
   C.back=()=>{ const d=[...document.querySelectorAll('dialog[open]')].pop(); if (d) { d.close(); return true; } if (R) { closeDoc(); return true; } if (!$('focusv').hidden) { $('fclose').click(); return true; } if (!$('t-models').hidden&&C.shown0()) { $('mback').click(); return true; } const back={gallery:'models',chart:'projects',tools:'profile'}[C.A().tab]; if (back) { C.open(back); return true; } if ($('t-home').hidden) { C.open('home'); return true; } return false; };
   const pid=k=>k==='ads'?'no_ads':'pattern_'+k.toLowerCase().replace(/[^a-z0-9]/g,'_'), byPid=new Map(PATTERNS.map(e=>[pid(e[0]),e[0]])); let after=null;
@@ -155,9 +156,9 @@ if (N) {
   // called by the app: the full list of what this Google account owns
   C.playOwned=list=>{ const own=list.map(p=>byPid.get(p)).filter(Boolean), clean=list.includes('no_ads'); C.setOwned(own,clean); if (after&&(after.k==='ads'?clean:own.includes(after.k))) { const f=after.ok; after=null; f(); } }; C.playPrices=()=>C.repaint?.(); C.playSay=k=>{ after=null; $('btext').textContent=x()[k]||x().noPlay; };
   const mark=()=>{ let s=edits+'|'; for (let i=0;i<localStorage.length;i++) { const k=localStorage.key(i), v=localStorage.getItem(k); let h=0; for (let j=0;j<v.length;j++) h=(h*31+v.charCodeAt(j))|0; s+=k+h+v.length; } return s; };
-  let done='', busy=false; const auto=async()=>{ if (busy) return; const m=mark(); if (m===done) return; busy=true; try { const {blob,partial}=await pack(20e6); if (!N.autoStart()) throw 0; await send(blob,c=>{ if (!N.autoChunk(c)) throw new Error('auto'); }); if (N.autoEnd(blob.size,partial)) done=m; } catch {} busy=false; };
-  const first=!localStorage.getItem(C.KEY), info=JSON.parse(N.autoInfo()), begin=()=>{ setInterval(auto,30000); document.addEventListener('visibilitychange',()=>{ if (document.hidden) { C.flush(); auto(); tell(); } else C.notify(); }); tell(); N.ready(); };
-  if (first&&info.size) fetch('auto/backup.bin').then(r=>{ if (!r.ok) throw 0; return r.blob(); }).then(unpack).then(restore).catch(begin); else begin();
+  let done='', busy=false, keep=0; const auto=async()=>{ if (busy) return; const m=mark(); if (m===done) return; busy=true; try { const {blob,partial}=await pack(20e6); if (blob.size<keep) { busy=false; return; } if (!N.autoStart()) throw 0; await send(blob,c=>{ if (!N.autoChunk(c)) throw new Error('auto'); }); if (N.autoEnd(blob.size,partial)) done=m; } catch {} busy=false; };
+  const first=I18N.first, info=JSON.parse(N.autoInfo()), begin=()=>{ setInterval(auto,30000); document.addEventListener('visibilitychange',()=>{ if (document.hidden) { C.flush(); auto(); tell(); } else C.notify(); }); tell(); N.wantPrice(pid(PATTERNS.find(e=>!FREE.includes(e[0]))[0])); N.ready(); };
+  if (first&&info.size) fetch('auto/backup.bin').then(r=>{ if (!r.ok) throw 0; return r.blob(); }).then(unpack).then(restore).catch(()=>{ keep=info.size; begin(); }); else begin();
 }
 show('projects'); remind(); backup(); C.notify(); C.shown(A().tab);
 }
