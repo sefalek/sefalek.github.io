@@ -1,4 +1,4 @@
-Örgü ve Tığ İşi Modelleri
+Mekiko: Örgü ve Tığ İşi
 Bedeninize ve ipinize göre hesaplanan şiş ve tığ tarifleri
 
 Gerçekten kullanacağınız bir şey örün. Modeli, bedeni ve ipinizi seçin. Uygulama ilmekleri hesaplar ve her adımı gösterir.

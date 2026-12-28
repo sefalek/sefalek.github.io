@@ -1,4 +1,4 @@
-Uzorci za pletenje i kukičanje
+Mekiko: pletenje, kukičanje
 Upute za pletenje i kukičanje izračunate za vašu veličinu i vašu pređu
 
 Izradite nešto što ćete zaista koristiti. Odaberite model, veličinu i svoju pređu. Aplikacija izračunava očice i prikazuje svaki korak.

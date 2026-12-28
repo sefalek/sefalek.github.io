@@ -1,4 +1,4 @@
-package com.sefalek.crafts;
+package com.mekiko.app;
 
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.AdListener;

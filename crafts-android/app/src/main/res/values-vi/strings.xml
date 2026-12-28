@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Xưởng vẽ chart</string>
     <string name="reminders">Nhắc nhở</string>
     <string name="counter">Bộ đếm hàng</string>
     <string name="old_web">\"Android System WebView\" trên điện thoại này quá cũ đối với ứng dụng. Vui lòng cập nhật trong Google Play.</string>

@@ -1,4 +1,4 @@
-Pletenie a háčkovanie: návody
+Mekiko: pletenie, háčkovanie
 Návody na pletenie a háčkovanie prepočítané na vašu veľkosť a vašu priadzu
 
 Vytvorte niečo, čo budete naozaj používať. Vyberte si model, svoju veľkosť a svoju priadzu. Aplikácia vypočíta očká a ukáže každý krok.

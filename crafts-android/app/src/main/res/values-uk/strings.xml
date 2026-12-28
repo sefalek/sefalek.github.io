@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Майстерня схем</string>
     <string name="reminders">Нагадування</string>
     <string name="counter">Лічильник рядів</string>
     <string name="old_web">«Android System WebView» на цьому телефоні застарий для застосунку. Оновіть його в Google Play.</string>

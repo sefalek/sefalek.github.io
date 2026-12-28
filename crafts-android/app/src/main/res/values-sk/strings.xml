@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Dielňa na schémy</string>
     <string name="reminders">Pripomienky</string>
     <string name="counter">Počítadlo riadkov</string>
     <string name="old_web">Súčasť „Android System WebView“ v tomto telefóne je pre aplikáciu príliš stará. Aktualizujte ju, prosím, v Google Play.</string>

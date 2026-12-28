@@ -1,1 +1,1 @@
--keepclassmembers class com.sefalek.crafts.** { @android.webkit.JavascriptInterface <methods>; }
+-keepclassmembers class com.mekiko.app.** { @android.webkit.JavascriptInterface <methods>; }

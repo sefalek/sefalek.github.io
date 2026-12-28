@@ -1,4 +1,4 @@
-Mẫu đan len và móc len
+Mekiko: đan len và móc len
 Mẫu đan len và móc len được tính theo cỡ của bạn và loại len của bạn
 
 Hãy làm một món đồ mà bạn thật sự dùng. Chọn mẫu, cỡ và loại len của bạn. Ứng dụng tính số mũi và hiển thị từng bước.

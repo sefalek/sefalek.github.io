@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">استوديو مخططات الأشغال اليدوية</string>
     <string name="reminders">التذكيرات</string>
     <string name="counter">عداد الصفوف</string>
     <string name="old_web">إصدار \"Android System WebView\" على هذا الهاتف قديم جدًا بالنسبة إلى التطبيق. يُرجى تحديثه من Google Play.</string>

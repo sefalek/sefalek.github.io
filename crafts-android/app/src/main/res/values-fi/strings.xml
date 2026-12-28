@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Kaaviostudio</string>
     <string name="reminders">Muistutukset</string>
     <string name="counter">Kerroslaskuri</string>
     <string name="old_web">Tämän puhelimen ”Android System WebView” on liian vanha sovellukselle. Päivitä se Google Playssa.</string>

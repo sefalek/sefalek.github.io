@@ -1,4 +1,4 @@
-package com.sefalek.crafts;
+package com.mekiko.app;
 
 import android.content.Context;
 import android.content.Intent;

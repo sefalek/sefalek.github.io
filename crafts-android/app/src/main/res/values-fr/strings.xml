@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Atelier de grilles</string>
     <string name="reminders">Rappels</string>
     <string name="counter">Compteur de rangs</string>
     <string name="old_web">Le composant « Android System WebView » de ce téléphone est trop ancien pour l’application. Mettez-le à jour dans Google Play.</string>

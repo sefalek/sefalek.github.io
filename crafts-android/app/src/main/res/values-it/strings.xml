@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Laboratorio degli schemi</string>
     <string name="reminders">Promemoria</string>
     <string name="counter">Contarighe</string>
     <string name="old_web">L’“Android System WebView” di questo telefono è troppo vecchio per l’app. Aggiornalo su Google Play.</string>

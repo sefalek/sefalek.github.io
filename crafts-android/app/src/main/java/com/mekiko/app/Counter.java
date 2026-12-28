@@ -1,4 +1,4 @@
-package com.sefalek.crafts;
+package com.mekiko.app;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -13,7 +13,7 @@ import java.text.NumberFormat;
 
 /** The first counter of the app on the home screen. Taps made here are kept and handed to the page when the app is opened. */
 public class Counter extends AppWidgetProvider {
-    private static final String MORE = "com.sefalek.crafts.MORE", LESS = "com.sefalek.crafts.LESS";
+    private static final String MORE = "com.mekiko.app.MORE", LESS = "com.mekiko.app.LESS";
 
     private static SharedPreferences box(Context c) { return c.getSharedPreferences("count", Context.MODE_PRIVATE); }
 

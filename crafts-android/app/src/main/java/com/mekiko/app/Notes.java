@@ -1,4 +1,4 @@
-package com.sefalek.crafts;
+package com.mekiko.app;
 
 import android.app.AlarmManager;
 import android.app.Notification;
@@ -19,7 +19,7 @@ import java.util.Calendar;
 
 /** Three reminders a day, only when the user has switched them on. The page prepares the texts (crafts/ui.js, C.ideas); nothing comes from a server. */
 public class Notes extends BroadcastReceiver {
-    private static final String SHOW = "com.sefalek.crafts.SHOW", CHANNEL = "reminders";
+    private static final String SHOW = "com.mekiko.app.SHOW", CHANNEL = "reminders";
 
     private static SharedPreferences box(Context c) { return c.getSharedPreferences("notes", Context.MODE_PRIVATE); }
     private static JSONObject read(Context c) { try { return new JSONObject(box(c).getString("plan", "{}")); } catch (JSONException e) { return new JSONObject(); } }

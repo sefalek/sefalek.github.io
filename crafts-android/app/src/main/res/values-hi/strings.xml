@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">हस्तकला चार्ट स्टूडियो</string>
     <string name="reminders">रिमाइंडर</string>
     <string name="counter">पंक्ति काउंटर</string>
     <string name="old_web">इस फ़ोन का \"Android System WebView\" ऐप के लिए बहुत पुराना है। कृपया इसे Google Play में अपडेट करें।</string>

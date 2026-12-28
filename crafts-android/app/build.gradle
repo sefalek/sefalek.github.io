@@ -24,10 +24,10 @@ gradle.taskGraph.whenReady { g ->
 }
 
 android {
-    namespace 'com.sefalek.crafts'
+    namespace 'com.mekiko.app'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.sefalek.crafts'
+        applicationId 'com.mekiko.app'
         minSdk 24
         targetSdk 36
         versionCode 1

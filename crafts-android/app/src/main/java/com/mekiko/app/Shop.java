@@ -1,4 +1,4 @@
-package com.sefalek.crafts;
+package com.mekiko.app;
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;

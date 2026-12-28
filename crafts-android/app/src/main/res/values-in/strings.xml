@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Studio bagan kerajinan</string>
     <string name="reminders">Pengingat</string>
     <string name="counter">Penghitung baris</string>
     <string name="old_web">\"Android System WebView\" di ponsel ini terlalu lama untuk aplikasi ini. Perbarui di Google Play.</string>

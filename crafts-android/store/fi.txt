@@ -1,4 +1,4 @@
-Neule- ja virkkausohjeet
+Mekiko: neulonta ja virkkaus
 Neule- ja virkkausohjeet laskettuna sinun koollesi ja langallesi
 
 Tee jotain, mitä todella käytät. Valitse malli, kokosi ja lankasi. Sovellus laskee silmukat ja näyttää jokaisen vaiheen.

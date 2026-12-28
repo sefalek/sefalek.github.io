@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Telpatronenstudio</string>
     <string name="reminders">Herinneringen</string>
     <string name="counter">Rijenteller</string>
     <string name="old_web">De “Android System WebView” op deze telefoon is te oud voor de app. Werk deze bij in Google Play.</string>
