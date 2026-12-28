@@ -1,0 +1,1 @@
+-keepclassmembers class com.sefalek.crafts.** { @android.webkit.JavascriptInterface <methods>; }

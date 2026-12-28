@@ -1,0 +1,3 @@
+// node crafts-android/products.cjs > products.csv: every product to create in Play Console (id, price in USD, names).
+const fs=require('fs'), read=f=>fs.readFileSync(__dirname+'/../crafts/'+f,'utf8').replace(/^if \(typeof module.*$/gm,''), {P,F}=new Function(read('patterns.js')+'\n'+read('patterns-gen.js')+'\nreturn {P:PATTERNS,F:FREE}')();
+const q=s=>`"${s.replace(/"/g,'""')}"`; console.log('product_id,price_usd,title_en,title_tr\nall_patterns,300.00,"All patterns","Tüm desenler"'); for (const e of P) if (!F.includes(e[0])) console.log(['pattern_'+e[0].toLowerCase().replace(/[^a-z0-9]/g,'_'),'0.50',q(e[2]),q(e[1])].join(','));

@@ -1,0 +1,1 @@
+<resources><style name="App" parent="@android:style/Theme.Material.NoActionBar"><item name="android:colorPrimary">@color/brand</item><item name="android:windowBackground">@color/brand</item></style></resources>

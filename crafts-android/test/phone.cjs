@@ -1,0 +1,35 @@
+// Uses the debug app on a running emulator: own recipe, save, back button, Google backup and its return after a new install.
+const {execFileSync}=require('child_process'), fs=require('fs'), D=__dirname, PKG='com.sefalek.crafts', APK=D+'/../app/build/outputs/apk/debug/app-debug.apk'; fs.mkdirSync(D+'/out',{recursive:true});
+const adb=(...a)=>execFileSync('adb',a,{maxBuffer:1<<28}).toString(), sh=c=>adb('shell',c), wait=ms=>new Promise(r=>setTimeout(r,ms)); let bad=0;
+const ok=(t,v,x='')=>{ if (!v) bad++; console.log(`::${v?'notice':'error'}::${v?'ok':'FAIL'} ${t} ${String(x).slice(0,300).replace(/\n/g,' ')}`); };
+const until=async(f,ms=40000)=>{ const end=Date.now()+ms; let v; do { try { v=await f(); if (v) return v; } catch (e) { v=undefined; } await wait(700); } while (Date.now()<end); return v; };
+const shot=n=>fs.writeFileSync(`${D}/out/${n}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28}));
+let ws,id=0; const jobs=new Map();
+async function attach() {
+  const pid=await until(()=>sh(`pidof ${PKG}`).trim()); adb('forward','tcp:9333',`localabstract:webview_devtools_remote_${pid}`);
+  const page=await until(async()=>(await (await fetch('http://127.0.0.1:9333/json')).json()).find(p=>p.url.includes('/app/index.html'))); ws?.close(); ws=new WebSocket(page.webSocketDebuggerUrl); await new Promise((r,n)=>{ ws.onopen=r; ws.onerror=n; });
+  ws.onmessage=m=>{ const d=JSON.parse(m.data); if (jobs.has(d.id)) { jobs.get(d.id)(d); jobs.delete(d.id); } };
+}
+const js=code=>new Promise((yes,no)=>{ const n=++id; setTimeout(()=>no(new Error('no answer: '+code.slice(0,80))),30000); jobs.set(n,d=>{ const r=d.result; r?.exceptionDetails?no(new Error(r.exceptionDetails.exception?.description||'js')):yes(r?.result?.value); }); ws.send(JSON.stringify({id:n,method:'Runtime.evaluate',params:{expression:code,awaitPromise:true,returnByValue:true,userGesture:true}})); });
+const start=async()=>{ sh(`am start -W -n ${PKG}/.MainActivity`); await attach(); await until(()=>js(`document.readyState==='complete'&&!!window.CRAFTS&&document.querySelectorAll('#gal .tile').length`)); };
+const front=()=>sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"'), files=()=>/documentsui/i.test(front());
+const cards=()=>js(`(async()=>{CRAFTS.open('projects');document.querySelector('[data-mine=files]').click();await new Promise(r=>setTimeout(r,700));return document.querySelectorAll('#q-files .card').length})()`);
+(async()=>{
+  try { adb('uninstall',PKG); } catch {} adb('install','-r',APK); sh('logcat -c'); await start();
+  ok('page opens',await js(`document.querySelectorAll('#gal .tile').length`)===1040); ok('page ads hidden, real ones used',await js(`getComputedStyle(document.querySelector('#adTop')).display`)==='none');
+  const pdf=fs.readFileSync(D+'/recipe.pdf').toString('base64');
+  await cards(); await js(`(()=>{const i=document.querySelector('#q-files input'),t=new DataTransfer();t.items.add(new File([Uint8Array.from(atob('${pdf}'),c=>c.charCodeAt(0))],'kazak.pdf',{type:'application/pdf'}));i.files=t.files;i.dispatchEvent(new Event('change'))})()`);
+  ok('PDF added',await until(()=>js(`document.querySelectorAll('#q-files .card').length===1`)),await js(`document.querySelector('#q-files').innerText`));
+  await js(`[...document.querySelectorAll('#q-files .card button')][0].click()`); const ink=await until(()=>js(`(()=>{const c=document.querySelector('#rcv');if(c.width<400)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let k=0;for(let i=0;i<d.length;i+=4)if(d[i]<100)k++;return k})()`)); ok('PDF page drawn',ink>500,ink);
+  await js(`document.querySelector('#rgo').click();document.querySelector('#rgo').click()`); shot('reader'); await wait(600);
+  sh('input keyevent 4'); ok('back closes the reader',await until(()=>js(`document.querySelector('#reader').hidden`),8000)); sh('input keyevent 4'); ok('back goes to the patterns',await until(()=>js(`!document.querySelector('#t-gallery').hidden`),8000));
+  await js(`document.querySelector('#gal .tile[data-k=owl]').click();document.querySelector('#bone').click()`); const said=await until(()=>js(`(t=>/Google Play|purchase/.test(t)&&!/belongs/.test(t)&&t)(document.querySelector('#btext').textContent)`),20000); ok('shop without a Play account opens nothing',said&&await js(`!CRAFTS.A().own.length`),said); shot('shop'); await js(`document.querySelector('#buy').close()`);
+  await cards(); await js(`document.querySelector('#q-files input').click()`); ok('phone file picker opens',await until(files,15000),front()); shot('picker'); await wait(800); sh('input keyevent 4'); await until(()=>!files(),8000); ok('app is still there',await cards()===1);
+  await js(`CRAFTS.open('tools');document.querySelector('[data-tool=set]').click();document.querySelector('#bmake').click()`); ok('save window opens',await until(files,20000),front()); await wait(1500); shot('save');
+  sh('uiautomator dump /sdcard/u.xml'); const u=sh('cat /sdcard/u.xml'), b=u.match(/text="SAVE"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i); if (b) sh(`input tap ${(+b[1]+ +b[3])/2} ${(+b[2]+ +b[4])/2}`); ok('backup file saved',b&&await until(()=>js(`/ready/.test(document.querySelector('#backup').innerText)`),20000)); const found=sh('find /sdcard -name "*.craftbackup" -size +1k 2>/dev/null; true').trim(); ok('backup file is on the phone',found,found);
+  await js(`CRAFTS.A().fav.push('testmark');CRAFTS.save()`); await wait(1000); sh('input keyevent 3'); await wait(4000); const size=()=>sh(`run-as ${PKG} ls -l files/auto`); ok('Google copy written',await until(()=>/backup\.bin/.test(size())&&/info\.json/.test(size())),size());
+  sh('bmgr enable true'); const T=sh('bmgr list transports').match(/\S*LocalTransport\S*/)[0]; sh(`bmgr transport ${T}`); sh('settings put secure backup_local_transport_parameters is_encrypted=true'); sh('settings put secure backup_enable_android_studio_mode 1'); const r=sh(`bmgr backupnow ${PKG}`); ok('Android takes the copy',/result: Success/.test(r),r);
+  adb('uninstall',PKG); adb('install',APK); await wait(3000); await start(); await wait(4000); await attach(); ok('new install: recipe returns by itself',await until(async()=>await cards()===1),await cards()); ok('new install: list returns',await js(`CRAFTS.A().fav.includes('testmark')`)); ok('new install: page count kept',await js(`document.querySelector('#q-files').innerText`).then(t=>/row counter 2/.test(t)),await js(`document.querySelector('#q-files').innerText`));
+  await until(()=>/ads\.AdView|adView/i.test(sh(`dumpsys activity ${PKG}/.MainActivity`)),15000); await wait(4000); shot('home'); const view=sh(`dumpsys activity ${PKG}/.MainActivity`); ok('two ad banners',(view.match(/com\.google\.android\.gms\.ads\.AdView/g)||[]).length===2);
+  const crash=sh('logcat -d -b crash; true'); ok('no crash',!crash.includes(PKG),crash.slice(0,280)); console.log(bad,'failed'); process.exit(bad?1:0);
+})().catch(e=>{ try { shot('error'); } catch {} ok('test ended early',false,e.stack); process.exit(1); });

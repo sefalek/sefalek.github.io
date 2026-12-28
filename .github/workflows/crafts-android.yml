@@ -1,0 +1,37 @@
+name: crafts-android
+on:
+  push:
+    paths: ['crafts/**', 'crafts-android/**', '.github/workflows/crafts-android.yml']
+    branches-ignore: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Checks
+        run: node crafts/check.cjs && node crafts/check-anim.cjs
+      - name: Build and lint
+        working-directory: crafts-android
+        run: ./gradlew assembleDebug lintDebug bundleRelease --console=plain
+      - name: Start a phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          T="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-35;google_apis;x86_64"
+          yes | "$T/sdkmanager" "$I" emulator platform-tools > /dev/null
+          echo no | "$T/avdmanager" create avd -n p -k "$I" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &
+          timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Use the app on the phone
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" node crafts-android/test/phone.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: phone, path: crafts-android/test/out }
