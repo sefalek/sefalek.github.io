@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Diagramstudio</string>
     <string name="reminders">Påminnelser</string>
+    <string name="counter">Radteller</string>
+    <string name="old_web">«Android System WebView» på denne telefonen er for gammel for appen. Oppdater den i Google Play.</string>
 </resources>

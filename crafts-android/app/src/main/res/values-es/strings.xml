@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Taller de gráficos</string>
     <string name="reminders">Recordatorios</string>
+    <string name="counter">Contador de filas</string>
+    <string name="old_web">El componente «Android System WebView» de este teléfono es demasiado antiguo para la aplicación. Actualízalo en Google Play.</string>
 </resources>

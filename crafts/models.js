@@ -31,7 +31,7 @@ const oval=(m,q)=>{ const o=[st(`${m+1} zincir çekin. 1. tur: 2. zincirden baş
   for (let i=2;i<=q;i++) { const u=i===2?['her birine 2 sık iğne','2 sc in each']:[`*${i-2} sık iğne, sonraki ilmeğe 2 sık iğne*`,`*${i-2} sc, 2 sc in the next*`], x=(k,l)=>i===2?(k===1?(l?'2 sc in the next st':'ilk ilmeğe 2 sık iğne'):l?`2 sc in each of ${k} st`:`${k} ilmeğin ${u[0]}`):(k===1?u[l]:`${u[l]} × ${k}`);
     o.push(st(`${i}. tur: ${x(1,0)}, ${m-2} sık iğne, ${x(3,0)}, ${m-2} sık iğne, ${x(2,0)}.`,`Round ${i}: ${x(1,1)}, ${m-2} sc, ${x(3,1)}, ${m-2} sc, ${x(2,1)}.`,['ends',m-2,i-1,i],2*m+2+6*(i-1))); } return o; };
 // false when the maker's numbers are so far off that a step makes no sense (0 or fewer stitches, rows or repeats)
-const NOSENSE=/NaN|undefined|Infinity|(^|[ *(,:])-\d|-once|(^|[^\d.,×\/-])0 (sc|hdc|dc|stitch|round|row|time|chain|more|cm|fan)/;
+const NOSENSE=/every 1st|1 more (row|round), with the last [2-9]|NaN|undefined|Infinity|(^|[ *(,:])-\d|-once|(^|[^\d.,×\/-])0 (sc|hdc|dc|stitch|round|row|time|chain|more|cm|fan)/;
 const sound=(m,o,S)=>S>=m.S*.35&&S<=m.S*2.8&&o.size.every(v=>v===undefined||v>0&&isFinite(v))&&o.steps.every(s=>!NOSENSE.test(s.raw||s.en));
 const sz=(tr,en,o)=>({tr,en,...o});
 const MODELS=[

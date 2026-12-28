@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Studio za sheme</string>
     <string name="reminders">Podsjetnici</string>
+    <string name="counter">Brojač redova</string>
+    <string name="old_web">„Android System WebView” na ovom telefonu prestar je za aplikaciju. Ažurirajte ga u trgovini Google Play.</string>
 </resources>

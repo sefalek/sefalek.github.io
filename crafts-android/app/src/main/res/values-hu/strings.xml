@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Mintarajz-műhely</string>
     <string name="reminders">Emlékeztetők</string>
+    <string name="counter">Sorszámláló</string>
+    <string name="old_web">Az „Android System WebView” ezen a telefonon túl régi az alkalmazáshoz. Frissítsd a Google Playen.</string>
 </resources>

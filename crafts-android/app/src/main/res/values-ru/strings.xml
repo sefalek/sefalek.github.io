@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Мастерская схем</string>
     <string name="reminders">Напоминания</string>
+    <string name="counter">Счётчик рядов</string>
+    <string name="old_web">«Android System WebView» на этом телефоне слишком старый для приложения. Обновите его в Google Play.</string>
 </resources>

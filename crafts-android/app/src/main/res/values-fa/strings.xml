@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">استودیوی نقشه بافت</string>
     <string name="reminders">یادآورها</string>
+    <string name="counter">شمارنده رج</string>
+    <string name="old_web">نسخه \"Android System WebView\" در این گوشی برای برنامه خیلی قدیمی است. لطفاً آن را در Google Play به‌روز کنید.</string>
 </resources>

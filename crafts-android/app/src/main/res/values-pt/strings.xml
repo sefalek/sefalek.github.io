@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Ateliê de gráficos</string>
     <string name="reminders">Lembretes</string>
+    <string name="counter">Contador de carreiras</string>
+    <string name="old_web">O “Android System WebView” deste celular é antigo demais para o aplicativo. Atualize-o no Google Play.</string>
 </resources>

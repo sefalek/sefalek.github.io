@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Εργαστήρι διαγραμμάτων</string>
     <string name="reminders">Υπενθυμίσεις</string>
+    <string name="counter">Μετρητής σειρών</string>
+    <string name="old_web">Το «Android System WebView» σε αυτό το τηλέφωνο είναι πολύ παλιό για την εφαρμογή. Ενημερώστε το στο Google Play.</string>
 </resources>
