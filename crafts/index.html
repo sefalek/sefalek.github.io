@@ -37,7 +37,7 @@
 <h2 data-t="sizeT"></h2>
 <div class="pair"><label class="f"><span data-t="mmw"></span><input id="mw" type="number" inputmode="decimal" min="0.5" max="100" step="0.1"></label><label class="f"><span data-t="mmh"></span><input id="mh" type="number" inputmode="decimal" min="0.5" max="100" step="0.1"></label></div>
 <p id="sum"></p><small data-t="gaugeHelp"></small>
-<div class="pair"><button id="png" data-t="save"></button><button id="copy" data-t="copy"></button></div>
+<div class="pair"><button id="png" data-t="save"></button><button id="copy" data-t="copy"></button></div><button id="print" data-y="print"></button>
 <p id="msg" role="status"></p>
 <h2 data-t="kit"></h2><p id="kit" style="margin:0"></p>
 <h2 data-t="before"></h2><p id="how" style="margin:0"></p>
@@ -51,20 +51,22 @@
 <div class="top"><h1 data-t="gallery"></h1></div><div class="tabs seg" role="tablist"><button role="tab" data-tab="models" data-t="models"></button><button role="tab" data-tab="gallery" data-t="gallery"></button></div>
 <label class="find"><span class="sr" data-t="search"></span><input id="gq" type="search"></label>
 <div class="filters"><label class="f"><span data-t="craft"></span><select id="gcraft"></select></label><label class="f"><span data-t="kind"></span><select id="ggroup"></select></label><label class="f"><span data-t="levelT"></span><select id="glevel"></select></label></div>
-<div class="line"><button id="gfav" aria-pressed="false" data-t="favs"></button><button id="gfree" aria-pressed="false" data-t="mine"></button><span id="gcount"></span></div>
+<div class="line"><button id="gfav" aria-pressed="false" data-t="favs"></button><button id="gfree" aria-pressed="false" data-t="mine"></button><button id="gonly" hidden></button><span id="gcount"></span></div>
 <div class="grid" id="gal"></div></section>
 <section id="t-models" class="page wide" hidden><div id="mfil" class="stack"><div class="top"><h1 data-t="models"></h1></div><div class="tabs seg" role="tablist"><button role="tab" data-tab="models" data-t="models"></button><button role="tab" data-tab="gallery" data-t="gallery"></button></div><label class="find"><span class="sr" data-t="search"></span><input id="mq" type="search"></label><div class="chips" id="mchips"></div><div id="mcats" class="sec"></div><span id="mcount" role="status"></span></div><div class="grid" id="mgal"></div><div id="model" class="page" style="padding:0;width:100%" hidden></div></section>
 <section id="t-learn" class="page" hidden></section>
 <section id="t-profile" class="page" hidden></section>
-<section id="t-tools" class="page" hidden><div class="top"><button class="ib" data-back="profile"></button><h1 data-t="tools"></h1></div><div class="tabs four" role="tablist"><button role="tab" data-tool="count" data-t="counter"></button><button role="tab" data-tool="stash" data-t="stash"></button><button role="tab" data-tool="conv" data-t="conv"></button><button role="tab" data-tool="set" data-t="settings"></button></div>
+<section id="t-tools" class="page" hidden><div class="top"><button class="ib" data-back="profile"></button><h1 data-t="tools"></h1></div><div class="tabs four" role="tablist"><button role="tab" data-tool="count" data-t="counter"></button><button role="tab" data-tool="calc" data-y="calc"></button><button role="tab" data-tool="stash" data-t="stash"></button><button role="tab" data-tool="conv" data-t="conv"></button><button role="tab" data-tool="set" data-t="settings"></button></div>
 <div id="o-count" class="stack"><div id="counters" class="stack"></div><button id="addc" class="main" data-t="addCounter"></button></div>
-<div id="o-conv" class="stack" hidden></div><div id="o-stash" class="stack" hidden></div><div id="o-set" class="stack" hidden></div></section>
+<div id="o-calc" class="stack" hidden></div><div id="o-conv" class="stack" hidden></div><div id="o-stash" class="stack" hidden></div><div id="o-set" class="stack" hidden></div></section>
 <section id="t-projects" class="page" hidden><div class="top"><h1 data-t="projects"></h1></div><div class="tabs" role="tablist" id="ptabs"><button role="tab" data-mine="projects"></button><button role="tab" data-mine="files"></button><button role="tab" data-mine="album"></button></div><div id="remind"></div><div id="q-files" class="stack" hidden></div><div id="q-album" class="stack" hidden></div><div id="q-projects" class="stack"><div id="plist" class="stack"></div><button id="newp" data-t="newProject"></button><small data-t="local"></small></div></section>
-<div id="focusv" hidden><div class="line"><button id="fclose" data-t="close"></button><button id="fwake" data-t="awake"></button><span id="awake" role="status"></span></div><p id="fno"></p><div id="ftx"></div><button id="fnext" data-t="nextRow"></button><button id="fprev" data-t="prevRow"></button></div>
+<div id="focusv" hidden><div class="line"><button id="fclose" data-t="close"></button><button id="fwake" data-t="awake"></button><span id="awake" role="status"></span></div><div class="line" id="ftools"></div><p id="fsay" class="fsay" role="status"></p><p id="fno"></p><div id="ftx"></div><button id="fnext" data-t="nextRow"></button><button id="fprev" data-t="prevRow"></button></div>
+<div id="workv" hidden><div class="line"><button id="wclose"></button><button id="wawake"></button></div><div class="line" id="wtools"></div><p id="wsay" class="fsay" role="status"></p><p id="wno"></p><div id="wtx" aria-live="polite" tabindex="0"></div><div class="line" id="wrows"><span id="wrl" class="grow"></span><button id="wminus">−1</button><b id="wrc"></b><button id="wplus">+1</button></div><button id="wnext"></button><button id="wprev"></button></div>
 <div id="reader" hidden><div class="line"><button id="rclose"></button><button id="rprev">‹</button><span id="rpage" aria-live="polite"></span><button id="rnext">›</button><button id="rout">−</button><button id="rin">+</button></div><p id="rmsg" role="status"></p><div id="rview" tabindex="0"><div id="rsheet"><canvas id="rcv"></canvas><div id="rband"></div></div></div><div id="rbar"><button id="rup">↑</button><button id="rgo" class="main"></button><div id="rcount" aria-live="polite">0</div><button id="rless">−1</button><button id="rthin"></button><button id="rthick"></button></div></div>
-<dialog id="photo"><div class="stack"><img id="phimg" alt=""><label class="f"><span id="phl"></span><input id="phn" type="text" maxlength="120"></label><button id="phsave"></button><button id="phdel"></button><button id="phclose" class="main"></button></div></dialog>
+<dialog id="photo"><div class="stack"><img id="phimg" alt=""><label class="f"><span id="phl"></span><input id="phn" type="text" maxlength="120"></label><button id="phshare" data-y="share" hidden></button><button id="phsave"></button><button id="phdel"></button><button id="phclose" class="main"></button></div></dialog>
 <dialog id="anim"><div class="stack"><h2 id="anh"></h2><svg id="ansvg" viewBox="0 0 200 128"></svg><p id="ant" aria-live="polite"></p><div class="line"><button id="anprev" class="grow"></button><button id="anplay" class="grow"></button><button id="annext" class="grow"></button></div><label class="check"><input id="anslow" type="checkbox"><span id="ansl"></span></label><button id="andone" class="main"></button><button id="anclose"></button></div></dialog>
 <dialog id="buy"><div class="stack"><canvas id="bcv" width="328" height="328"></canvas><h2 id="bname"></h2><p id="btext"></p><button id="bone" class="main"></button><button id="ball"></button><button id="bno" data-t="close"></button></div></dialog>
+<div id="printv"></div>
 <nav id="nav" role="tablist"><button role="tab" data-tab="home" data-ic="home" data-t="home"></button><button role="tab" data-tab="models" data-ic="grid" data-t="models"></button><button role="tab" data-tab="learn" data-ic="book" data-t="learn"></button><button role="tab" data-tab="projects" data-ic="yarn" data-t="projects"></button><button role="tab" data-tab="profile" data-ic="user" data-t="profile"></button></nav>
 <div class="ad" id="adBottom" data-t="ad"></div>
 <script src="patterns.js"></script>
@@ -77,6 +79,7 @@
 <script src="i18n.js"></script>
 <script src="prices.js"></script>
 <script src="app.js"></script>
+<script src="more.js"></script>
 <script src="ui.js"></script>
 <script src="extra.js"></script>
 </body>

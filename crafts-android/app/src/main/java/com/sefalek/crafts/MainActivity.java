@@ -3,6 +3,10 @@ package com.sefalek.crafts;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.AdListener;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import androidx.core.content.FileProvider;
 import android.app.AlertDialog;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -58,11 +62,13 @@ import java.util.Map;
 /** One screen: a banner, the web page from the app's own files, a banner. No server: work stays on the phone and in the user's Google backup. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net", HOME = "https://" + HOST + "/app/index.html";
-    private static final int OPEN = 1, SAVE = 2, ASK_NOTES = 3;
+    private static final int OPEN = 1, SAVE = 2, ASK_NOTES = 3, ASK_MIC = 4;
     static volatile boolean visible;
 
     private WebView web;
     private Shop shop;
+    private Voice voice;
+    private String micLang;
     private FrameLayout top, bottom;
     private final List<AdView> ads = new ArrayList<>();
     private boolean adsStarted, adFree, typing, busy, topFull, bottomFull;
@@ -101,6 +107,7 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         shop = new Shop(this);
+        voice = new Voice(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -122,7 +129,7 @@ public class MainActivity extends Activity {
     private void follow(Intent i) { String g = i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0 ? null : i.getStringExtra("go"); if (g != null) { i.removeExtra("go"); go = g; if (pageReady) sendGo(); } }
     private void sendGo() { if (!go.isEmpty()) { js("CRAFTS.follow(" + JSONObject.quote(go) + ")"); go = ""; } }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); follow(i); }
-    @Override public void onRequestPermissionsResult(int code, String[] names, int[] answers) { super.onRequestPermissionsResult(code, names, answers); if (code == ASK_NOTES) js("CRAFTS.notesAnswer()"); }
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] answers) { super.onRequestPermissionsResult(code, names, answers); if (code == ASK_NOTES) js("CRAFTS.notesAnswer()"); if (code == ASK_MIC) { if (answers.length > 0 && answers[0] == PackageManager.PERMISSION_GRANTED) voice.listen(micLang); else js("CRAFTS.noEar()"); } }
 
     /** The page needs a web component from 2023 or newer; an older one would show a broken page without a word. */
     private void oldWeb() {
@@ -144,9 +151,9 @@ public class MainActivity extends Activity {
     // Android 12 and older; newer phones use the callback registered in onCreate
     @SuppressLint("GestureBackNavigation") @SuppressWarnings("deprecation") @Override public void onBackPressed() { back(); }
 
-    @Override protected void onResume() { super.onResume(); visible = true; web.onResume(); shop.refresh(); for (AdView a : ads) a.resume(); }
-    @Override protected void onPause() { visible = false; for (AdView a : ads) a.pause(); super.onPause(); }
-    @Override protected void onDestroy() { for (AdView a : ads) a.destroy(); shop.close(); WebView w = web; web = null; w.destroy(); super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); visible = true; web.onResume(); js("window.CRAFTS&&CRAFTS.fromWidget&&CRAFTS.fromWidget()"); shop.refresh(); for (AdView a : ads) a.resume(); }
+    @Override protected void onPause() { visible = false; voice.rest(); for (AdView a : ads) a.pause(); super.onPause(); }
+    @Override protected void onDestroy() { for (AdView a : ads) a.destroy(); shop.close(); voice.close(); WebView w = web; web = null; w.destroy(); super.onDestroy(); }
 
     // ---- the page comes from the app itself; every other address opens in the browser
     private class Pages extends WebViewClient {
@@ -260,6 +267,25 @@ public class MainActivity extends Activity {
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE, saveName);
             runOnUiThread(() -> { try { startActivityForResult(i, SAVE); } catch (RuntimeException e) { js("CRAFTS.nativeSaved(false)"); } });
         }
+        /** The picture sent with saveStart/saveChunk goes to the app the user picks. */
+        @JavascriptInterface public synchronized void shareEnd(String text) {
+            try { saveOut.close(); } catch (IOException | RuntimeException ignored) { }
+            saveOut = null;
+            File d = new File(getCacheDir(), "share"), f = new File(d, "crafts.jpg");
+            d.mkdirs();
+            if (!new File(getCacheDir(), "save.tmp").renameTo(f)) return;
+            Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".share", f);
+            Intent i = new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, text).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.setClipData(ClipData.newRawUri(null, u));
+            runOnUiThread(() -> { try { startActivity(Intent.createChooser(i, null)); } catch (RuntimeException ignored) { } });
+        }
+        @JavascriptInterface public void print(String title) { runOnUiThread(() -> { try { getSystemService(PrintManager.class).print(title, web.createPrintDocumentAdapter(title), new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build()); } catch (RuntimeException ignored) { } }); }
+        @JavascriptInterface public void speak(String text, String lang) { runOnUiThread(() -> voice.speak(text, lang)); }
+        @JavascriptInterface public boolean canHear() { return Voice.canHear(MainActivity.this); }
+        @JavascriptInterface public void listen(String lang) { runOnUiThread(() -> { micLang = lang; if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) voice.listen(lang); else requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, ASK_MIC); }); }
+        @JavascriptInterface public void hush() { runOnUiThread(() -> voice.hush()); }
+        @JavascriptInterface public void setCount(String name, int rows, int every) { Counter.set(getApplicationContext(), name, rows, every); }
+        @JavascriptInterface public int takeCount() { return Counter.take(getApplicationContext()); }
         private boolean write(FileOutputStream o, String b64) { try { o.write(Base64.decode(b64, Base64.DEFAULT)); return true; } catch (IOException | RuntimeException e) { return false; } }
         @JavascriptInterface public void keepOn(boolean on) { runOnUiThread(() -> { if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
         @JavascriptInterface public void busy(boolean yes) { runOnUiThread(() -> { busy = yes; showAds(); }); }

@@ -227,9 +227,9 @@ main#t-chart{display:grid;grid-template-columns:minmax(0,1fr);max-width:none}
 .card .plus{min-height:96px;font-size:34px;background:var(--primary);color:var(--on);box-shadow:none}
 
 /* ---------- full screens and dialogs ---------- */
-#focusv{position:fixed;inset:0;z-index:9;background:var(--primary);color:#443C36;padding:16px;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:16px}
+#focusv{position:fixed;inset:0;z-index:9;background:var(--primary);color:#443C36;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}#focusv>*{flex:none}
 #focusv button{background:rgb(250 247 241/.6);color:#443C36;box-shadow:none}#focusv #fwake[aria-pressed=true]{background:#443C36;color:#fff}#focusv #fnext{min-height:30vh;font:600 34px var(--display);background:#FAF7F1;border-radius:var(--r-card)}
-#fno{font:600 34px var(--display)}#ftx{font-size:26px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-content:start}
+#fno{font:600 34px var(--display)}#focusv>#ftx{flex:1 0 3.2em;height:0;font-size:26px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-content:start}
 #reader{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding:12px}
 #rview{overflow:auto;background:var(--secondary);border-radius:var(--r-card);touch-action:pan-x pan-y}#rsheet{position:relative;margin:0 auto;width:max-content;cursor:pointer}#rsheet canvas{display:block;background:#fff}
 #rband{position:absolute;inset-inline:0;background:rgb(197 143 121/.34);border-block:2px solid #C58F79;pointer-events:none}
@@ -269,3 +269,22 @@ h1,h2,h3,.cats button,button,b{overflow-wrap:anywhere;hyphens:auto}
 .cats button{font-size:clamp(11.5px,3.5vw,15px)}
 #model th{font-size:13px;overflow-wrap:anywhere}#model :is(td,th){padding-inline:6px}
 [dir=rtl] :is(#rowtx,#ftx,#list button){direction:ltr;unicode-bidi:isolate;text-align:right}.cell .tag svg.i{width:16px;height:16px}
+
+/* ---------- large view, tools, packs, printing ---------- */
+#workv{position:fixed;inset:0;z-index:9;background:var(--primary);color:#443C36;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}#workv>*{flex:none}
+#workv button{background:rgb(250 247 241/.6);color:#443C36;box-shadow:none}:is(#workv,#focusv) button[aria-pressed=true]{background:#443C36!important;color:#fff!important}
+#workv #wnext{min-height:18vh;font:600 30px var(--display);background:#FAF7F1;border-radius:var(--r-card)}#workv button:disabled{opacity:.5}
+#wno{font:600 24px var(--display);margin:0}#workv>#wtx{flex:1 0 5.8em;height:0;font-size:24px;line-height:1.45;overflow:auto}#wrows{align-items:center;flex-wrap:nowrap}#wrows .grow{flex:1}#wrows b{font:600 32px var(--display);min-width:2ch;text-align:center}
+.fsay{margin:0;font-size:14px}.fsay:empty{display:none}#ftools,#wtools{gap:8px}#ftools button,#wtools button{font-size:15px;padding:8px 12px;font-variant-numeric:tabular-nums}
+:root[data-big] #workv>#wtx{font-size:32px}
+.tabs.four{overflow-x:auto;grid-auto-columns:minmax(max-content,1fr)}.tabs.four button{hyphens:none;padding-inline:10px;overflow-wrap:normal}
+.cinfo{text-align:center;margin:0;font-weight:600}.card details summary{min-height:48px;display:flex;align-items:center;cursor:pointer}
+.cout{margin:0;font-weight:600;line-height:1.6}.cout:empty{display:none}
+.heat{list-style:none;margin:0;padding:0;display:grid;gap:6px}.heat li{display:flex;gap:12px;align-items:center}.heat i{width:28px;height:28px;border-radius:8px;flex:none}
+.strip{display:grid;border-radius:12px;overflow:hidden}.strip i{height:4px}
+.row>.ccard{width:220px;flex:none}.have{color:var(--ink)!important;font-weight:600}
+.wrap td input[type=checkbox]{width:24px;height:24px;margin:0;display:block}
+.act .wk{grid-column:1/-1;justify-content:center}.pr{justify-content:center}.btn{display:grid;place-items:center;min-height:48px;padding:12px 16px;border-radius:var(--r-btn);background:var(--secondary);text-decoration:none;color:var(--ink);font-weight:600}
+:root[data-wide]:not(:lang(ar),:lang(fa),:lang(hi)) body{letter-spacing:.05em}:root[data-wide] body{word-spacing:.14em;line-height:1.8}:root[data-wide] :is(.steps li,.lesson,small,p){line-height:1.8}
+#printv{display:none}
+@media print{@page{margin:14mm}html,body{background:#fff!important;padding:0!important}body>*{display:none!important}#printv{display:block!important;color:#000;font-size:11pt;line-height:1.45}#printv img{width:52mm;border-radius:4mm;float:inline-end;margin:0 0 4mm 6mm}#printv img.chart{float:none;width:auto;max-width:100%;max-height:210mm;margin:0 0 4mm;border-radius:0;display:block}#printv h1{font-size:20pt}#printv h2{font-size:14pt;margin:5mm 0 2mm;break-after:avoid}#printv ol{list-style:none;padding:0;margin:0}#printv li{break-inside:avoid;margin:0 0 2mm}#printv .head{font-weight:700;margin-top:4mm;break-after:avoid}#printv .fine{font-size:9pt}#printv .sw{display:inline-block;width:5mm;height:5mm;border:1px solid #000;vertical-align:middle;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printv .prows{columns:2;font-size:9pt}#printv .prows p{margin:0 0 1mm;break-inside:avoid}[dir=rtl] #printv .prows{direction:ltr}}

@@ -252,5 +252,5 @@ function drawPattern(x,key,bg='#fff4e6'){
   x.fillStyle=bg; x.fillRect(0,0,100,100); x.save(); x.beginPath(); x.rect(0,0,100,100); x.clip(); e[4](g); x.restore();
   return used;
 }
-const FREE=['daisy','tulip','leaf','cat','rabbit','butterfly','fish','strawberry','cherry','heart','hearts','teddy','snowflake','star','xmas','sun','anchor','house','star8','kilim'], PRICE=0.5;
-if (typeof module!=='undefined') module.exports={openShade,starPts,heart,PATTERNS,GROUPS,INKS,FREE,PRICE};
+const FREE=['daisy','tulip','leaf','cat','rabbit','butterfly','fish','strawberry','cherry','heart','hearts','teddy','snowflake','star','xmas','sun','anchor','house','star8','kilim'];
+if (typeof module!=='undefined') module.exports={openShade,starPts,heart,PATTERNS,GROUPS,INKS,FREE};
