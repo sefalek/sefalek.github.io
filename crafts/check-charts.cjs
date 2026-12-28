@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{ let p=q.url==='/'?'/index.html':q.url; try 
 const inPage=({lang,crafts,from,to,left,widths})=>{ // runs inside the app
   const $=i=>document.getElementById(i), bad=[]; let charts=0, squares=0;
   const store=()=>{ dispatchEvent(new Event('pagehide')); const a=JSON.parse(localStorage.getItem('crafts-v1')); return JSON.parse(localStorage.getItem('crafts-p-'+a.cur)); };
-  const L=$('lang'); L.value=lang; L.dispatchEvent(new Event('change')); document.querySelector('[data-tab=chart]').click(); if ($('left').checked!==!!left) { $('left').checked=!!left; $('left').dispatchEvent(new Event('change')); } $('rows').open=true;
+  CRAFTS.lang(lang); CRAFTS.open('chart'); if ($('left').checked!==!!left) { $('left').checked=!!left; $('left').dispatchEvent(new Event('change')); } $('rows').open=true;
   const filled=lang==='tr'?'dolu':'filled', open=lang==='tr'?'boş':'open';
   for (const craft of crafts) { const b=document.querySelector(`[data-c=${craft}]`); b.click();
     for (const width of widths||[41]) { $('w').value=width; $('w').dispatchEvent(new Event('input'));
@@ -46,8 +46,8 @@ if (require.main===module) srv.listen(0,async()=>{ const b=await chromium.launch
     return bad; });
   // a picture placed on a garment: right size, centred, right craft and stitch size
   const placed=await pages[0].evaluate(()=>{ const $=i=>document.getElementById(i), bad=[]; let n=0; const L=$('lang'); L.value='en'; L.dispatchEvent(new Event('change'));
-    for (const m of MODELS.filter(m=>m.make(m.sizes[0],m.S,m.R).panel)) for (let z=0;z<m.sizes.length;z++) { document.querySelector('[data-tab=models]').click(); $('mq').value=m.en; $('mq').dispatchEvent(new Event('input')); const back=document.querySelector('#model:not([hidden]) > button'); if (back) back.click(); [...document.querySelectorAll('#mgal .tile')].find(b=>[...b.childNodes].some(x=>x.textContent===m.en)).click(); $('msize').value=z; $('msize').dispatchEvent(new Event('change'));
-      const p=m.make(m.sizes[z],m.S,m.R).panel, go=document.querySelector('#model .card .main'); if (p.w>200||p.h>250) { if (go) bad.push(m.k+' too large but offered'); continue; } if (!go) { bad.push(m.k+' no chart button'); continue; } go.click(); dispatchEvent(new Event('pagehide')); const a=JSON.parse(localStorage['crafts-v1']), s=JSON.parse(localStorage['crafts-p-'+a.cur]), g=s.g; n++;
+    for (const m of MODELS.filter(m=>m.make(m.sizes[0],m.S,m.R).panel)) for (let z=0;z<m.sizes.length;z++) { CRAFTS.openModel(m); $('msize').children[z].click();
+      const p=m.make(m.sizes[z],m.S,m.R).panel, go=[...document.querySelectorAll('#model .card > button')].at(-1); if (p.w>200||p.h>250) { if (go) bad.push(m.k+' too large but offered'); continue; } if (!go) { bad.push(m.k+' no chart button'); continue; } go.click(); dispatchEvent(new Event('pagehide')); const a=JSON.parse(localStorage['crafts-v1']), s=JSON.parse(localStorage['crafts-p-'+a.cur]), g=s.g; n++;
       if (g.w!==p.w||g.h!==p.h) bad.push(`${m.k} ${g.w}×${g.h} instead of ${p.w}×${p.h}`); if (s.craft!==(m.t==='hook'?'tapestry':'knit')) bad.push(m.k+' craft'); const xs=[],ys=[]; g.c.forEach((v,i)=>{ if (v) { xs.push(i%g.w); ys.push(i/g.w|0); } }); const l=Math.min(...xs), r=g.w-1-Math.max(...xs), t=Math.min(...ys), d=g.h-1-Math.max(...ys); if (l<0||Math.abs(l-r)>g.w*.12+2||Math.abs(t-d)>g.h*.12+2) bad.push(`${m.k} not centred ${[l,r,t,d]}`); if (p.r0&&!$('pnote').textContent.includes(String(p.r0))) bad.push(m.k+' note'); if (!$('proof').textContent.includes('Checked')) bad.push(m.k+' proof'); }
     return {n,bad}; });
   const bad=[...res.flatMap(r=>r.bad),...placed.bad,...lib], sum=k=>res.reduce((a,r)=>a+r[k],0); console.log(`${sum('charts')} charts re-made from their written rows, ${sum('squares')} squares, ${placed.n} pictures placed on models, ${bad.length} problems`); bad.slice(0,25).forEach(x=>console.log(' -',x)); if (bad.length) process.exitCode=1; await b.close(); srv.close(); });

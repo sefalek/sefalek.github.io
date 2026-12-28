@@ -3,132 +3,20 @@
 <head>
 <meta charset="utf-8">
 <title>Craft chart studio</title>
-<meta name="claude:search" content="A chart maker for crochet, knitting, cross stitch, beads and other grid crafts. Turn a photo, a word or a motif into a chart, edit it by finger, and follow it row by row with a stitch counter and saved projects. Bright yarn colours on a raspberry cloth. Also: crochet pattern generator, cross stitch maker, bead pattern maker, el işi şeması.">
+<meta name="claude:search" content="A chart maker for crochet, knitting, cross stitch, beads and other grid crafts. Turn a photo, a word or a motif into a chart, edit it by finger, and follow it row by row with a stitch counter and saved projects. Soft cream, sage and terracotta. Also: crochet pattern generator, cross stitch maker, bead pattern maker, el işi şeması.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#7d1a3c">
+<meta name="theme-color" content="#FAF7F1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0a12);--ink:light-dark(#2b0d18,#fbeef2);--soft:light-dark(#f7e6ec,#34131f);--cloth:light-dark(#7d1a3c,#5a1029);--deep:light-dark(#5f112c,#3f0a1c);--gold:#ffc857;--mute:light-dark(#74505d,#d3aebb)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"Nunito Sans","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-button,select,input,label.file{font:inherit;color:inherit}
-button,label.file{min-height:44px;border:0;border-radius:10px;padding:8px 14px;background:var(--soft);font-weight:700;cursor:pointer}
-button:disabled{opacity:.4;cursor:default}
-button[aria-pressed=true],button[aria-selected=true]{background:var(--cloth);color:#fff}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-header{background:var(--deep);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px}
-h1{font-size:21px;line-height:1.15;margin:0;flex:1}
-header select{background:var(--cloth);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 10px}
-main{display:grid;grid-template-columns:minmax(0,1fr)}
-#stage{background:var(--cloth);color:#fff}
-#view{overflow:auto;height:46vh;min-height:260px;display:flex;overscroll-behavior:contain;touch-action:pan-x pan-y}
-#view.draw{touch-action:none}
-#view canvas{display:block;margin:auto;flex:none}
-#view.draw canvas{cursor:crosshair}
-.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;background:var(--deep)}
-#stage button{background:rgb(255 255 255/.16);color:#fff}
-#stage button[aria-pressed=true]{background:#fff;color:#5f112c}
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--deep);padding:0 8px 10px;gap:5px}
-nav button{padding:6px 2px;font-size:14px}
-nav button,.crafts button{background:rgb(255 255 255/.14);color:#fff}
-nav button[aria-selected=true],.crafts button[aria-pressed=true]{background:#fff;color:#5f112c}
-.crafts{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:var(--cloth)}
-.crafts button{flex:none}
-.page{padding:20px 16px 48px;display:grid;gap:16px;max-width:760px}
-.card{background:var(--soft);border-radius:14px;padding:14px;display:grid;gap:10px}
-.card .n{font-size:64px;font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
-.card .plus{min-height:88px;font-size:34px;background:var(--cloth);color:#fff}
-.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.line .grow{flex:1 1 140px}
-.card button:not(.plus),.main{background:var(--bg)}
-.main{background:var(--cloth)!important;color:#fff}
-#pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-#pal button{display:flex;align-items:center;gap:8px;padding:6px 8px;font-weight:400;font-size:14px}
-#pal button[aria-pressed=true]{outline:3px solid var(--cloth);background:var(--bg);color:var(--ink)}
-.chip{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:7px;font-weight:800;font-size:14px;border:1px solid rgb(128 128 128/.6)}
-#rowtx{display:flex;flex-wrap:wrap;gap:4px 10px;max-height:92px;overflow:auto}
-#rowtx span.r{white-space:nowrap}
-input[type=color]{width:64px;height:44px;border:0;padding:0;background:none}
-summary{min-height:44px;font-weight:800;font-size:19px;cursor:pointer;padding-top:8px}
-.ad{height:50px;width:min(100%,320px);margin:0 auto;display:grid;place-items:center;background:#e9e3e5;color:#5b4a51;font-size:13px}
-body{padding-bottom:66px}
-#adBottom{position:fixed;inset:auto 0 0;z-index:5;width:100%;box-shadow:0 -8px 0 var(--bg)}
-select{min-height:48px;border:2px solid var(--mute);border-radius:10px;padding:8px 10px;background:var(--bg);width:100%}
-header select{width:auto;border:0}
-.wide{max-width:1240px;margin:0 auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.grid h2{grid-column:1/-1}
-.tile{display:grid;gap:6px;padding:8px;text-align:center;align-content:start;font-size:15px}
-.tile canvas,.tile svg{width:100%;height:auto;border-radius:6px;background:var(--cloth)}
-.tile small{font-weight:400}
-.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--soft)}
-.steps input{width:24px;height:24px;margin-top:2px;accent-color:#7d1a3c}
-.steps input:checked+label{opacity:.55;text-decoration:line-through}
-.head{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
-.head svg{width:100%;border-radius:10px;background:var(--cloth)}
-.stack{display:grid;gap:16px}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-input[type=search]{width:100%;min-height:48px;border:2px solid var(--mute);border-radius:10px;padding:8px 12px;background:var(--bg);font:inherit}
-.tabs.four{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}.four button{padding:8px 2px;font-size:15px}
-:root[data-big] body{font-size:19px}:root[data-big] :is(#rowtx,.steps li,small,.note,.tile,#sum){font-size:20px}:root[data-big] #rowno{font-size:24px}:root[data-big] #ftx{font-size:34px}:root[data-big] #rowtx{max-height:130px}
-.cell{position:relative;display:grid}
-.cell .star{position:absolute;top:0;inset-inline-end:0;width:48px;height:48px;padding:0;background:none;font-size:24px;color:#fff;-webkit-text-stroke:1.5px #2b0d18;text-shadow:0 1px 3px #000}
-.cell .star[aria-pressed=true]{color:var(--gold);background:none}
-.tag{position:absolute;top:14px;inset-inline-start:14px;background:#2b0d18;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700;pointer-events:none}
-.tile svg{color:#fff}
-dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,400px);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgb(20 5 12/.6)}
-dialog canvas{width:100%;height:auto;border-radius:10px}dialog p,dialog h2{margin:0}
-#focusv{position:fixed;inset:0;z-index:9;background:var(--cloth);color:#fff;padding:16px;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:14px}
-#focusv button{background:rgb(255 255 255/.16);color:#fff}#fnext{min-height:30vh;font-size:30px;background:#fff!important;color:#5f112c!important}
-#fno{font-size:34px;font-weight:800;margin:0}#ftx{font-size:26px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-content:start}
-.dict{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;border-bottom:1px solid var(--soft);padding:12px 0}
-.dict svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:2.4;background:var(--soft);border-radius:10px}
-.dict h3{margin:0;font-size:17px}.dict ol{border:0;list-style:decimal;padding-inline-start:20px}
-table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--soft);font-variant-numeric:tabular-nums}
-.ok{font-weight:700;margin:0}
-#work li{padding:8px 0;border-bottom:1px solid var(--soft)}
-.guide{padding:14px 16px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
-.guide p{margin:0}
-#rowno{font-weight:800;font-size:19px}
-#rowtx{font-size:17px}
-#panel{padding:18px 16px 40px;display:grid;gap:18px;align-content:start}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-label.f{display:grid;gap:4px;font-weight:700}
-label.f span{display:flex;justify-content:space-between;gap:8px}
-input[type=range]{width:100%;height:44px;margin:0;accent-color:light-dark(#7d1a3c,#ff9dbc)}
-input[type=text],input[type=number]{width:100%;min-height:48px;border:2px solid var(--mute);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:17px}
-label.file{display:grid;place-items:center;min-height:64px;background:var(--cloth);color:#fff;text-align:center}
-label.file:focus-within{outline:3px solid var(--gold);outline-offset:2px}
-.sr{position:absolute;opacity:0;width:1px;height:1px}
-.motifs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}
-.check input{width:22px;height:22px;accent-color:#7d1a3c}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
-small,.note{color:var(--mute);font-size:14px;margin:0}
-#sum{margin:0;font-size:17px}
-h2{font-size:19px;margin:6px 0 0}
-ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--soft)}
-li button{width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--soft);font-weight:400;padding:10px 4px}
-li button b{margin-inline-end:8px}
-li button[aria-current=true]{background:var(--gold);color:#2b0d18}
-#msg{min-height:1.5em;margin:0;font-weight:700}
-#reader{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding:10px}#rview{overflow:auto;background:#8a7a80;touch-action:pan-x pan-y}#rsheet{position:relative;margin:0 auto;width:max-content;cursor:pointer}#rsheet canvas{display:block;background:#fff}
-#rband{position:absolute;inset-inline:0;background:rgb(255 214 64/.42);border-block:2px solid #c98a00;pointer-events:none}#rbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#rbar button{padding:6px 4px}#rgo{grid-column:span 2;min-height:64px;font-size:19px}#rcount{display:grid;place-items:center;font-size:30px;font-weight:800}#rless{grid-column:span 1}#rthin,#rthick{font-size:14px}#rmsg{margin:0}#rpage{flex:1;text-align:center;font-weight:700}
-#phimg{width:100%;max-height:55vh;object-fit:contain;border-radius:10px}#ansvg{width:100%;background:var(--soft);border-radius:10px}#ant{min-height:4.6em}.show{min-height:48px;margin:6px 0}.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.pics button{padding:6px;display:grid;gap:4px;font-size:14px;align-content:start}.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}#o-set label.file,#t-projects label.file{min-height:56px}
-@media(min-width:860px){main{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)}#stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column}#view{flex:1;height:auto}#panel{padding:24px 28px 48px}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="ad" id="adTop" data-t="ad"></div>
-<header><h1 data-t="title"></h1><select id="lang" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option></select></header>
-<nav role="tablist"><button role="tab" data-tab="gallery" data-t="gallery"></button><button role="tab" data-tab="models" data-t="models"></button><button role="tab" data-tab="chart" data-t="chart"></button><button role="tab" data-tab="projects" data-t="projectsS"></button><button role="tab" data-tab="tools" data-t="tools"></button></nav>
-<div class="crafts" id="crafts"></div>
-<main id="t-chart">
+<section id="t-home" class="page" hidden></section>
+<main id="t-chart" hidden>
+<div id="ctop" class="top"><button class="ib" data-back="projects"></button><h1 data-t="chart"></h1></div>
 <section id="stage">
+<div class="crafts" id="crafts" style="padding-top:12px"></div>
 <div class="bar"><button id="draw" aria-pressed="false" data-t="draw"></button><button id="out" data-a="zoomOut">−</button><button id="in" data-a="zoomIn">+</button><button id="fit" data-t="fit"></button><button id="undo" data-a="undo">↶</button><button id="redo" data-a="redo">↷</button></div>
 <div id="view" tabindex="0" data-a="chart"><canvas id="cv"></canvas></div>
 <div class="guide"><button id="prev" data-a="prevRow">←</button><div aria-live="polite"><p id="rowno"></p><div id="rowtx"></div></div><button id="next" data-a="nextRow">→</button></div>
@@ -160,19 +48,24 @@ li button[aria-current=true]{background:var(--gold);color:#2b0d18}
 </section>
 </main>
 <section id="t-gallery" class="page wide" hidden>
-<div class="filters"><label class="f"><span data-t="craft"></span><select id="gcraft"></select></label><label class="f"><span data-t="kind"></span><select id="ggroup"></select></label><label class="f"><span data-t="levelT"></span><select id="glevel"></select></label><label class="f"><span data-t="search"></span><input id="gq" type="search"></label></div>
+<div class="top"><h1 data-t="gallery"></h1></div><div class="tabs seg" role="tablist"><button role="tab" data-tab="models" data-t="models"></button><button role="tab" data-tab="gallery" data-t="gallery"></button></div>
+<label class="find"><span class="sr" data-t="search"></span><input id="gq" type="search"></label>
+<div class="filters"><label class="f"><span data-t="craft"></span><select id="gcraft"></select></label><label class="f"><span data-t="kind"></span><select id="ggroup"></select></label><label class="f"><span data-t="levelT"></span><select id="glevel"></select></label></div>
 <div class="line"><button id="gfav" aria-pressed="false" data-t="favs"></button><button id="gfree" aria-pressed="false" data-t="mine"></button><button id="buyall"></button><span id="gcount"></span></div>
 <div class="grid" id="gal"></div></section>
-<section id="t-models" class="page wide" hidden><div id="mfil" style="display:grid;gap:12px"><div class="filters"><label class="f"><span data-t="kind"></span><select id="mgroup"></select></label><label class="f"><span data-t="tech"></span><select id="mtech"></select></label><label class="f"><span data-t="levelT"></span><select id="mlevel"></select></label><label class="f"><span data-t="search"></span><input id="mq" type="search"></label></div><div class="line"><button id="mfav" aria-pressed="false" data-t="favs"></button><span id="mcount"></span></div></div><div class="grid" id="mgal"></div><div id="model" hidden style="display:grid;gap:16px;max-width:760px"></div></section>
-<section id="t-tools" class="page" hidden><div class="tabs four" role="tablist"><button role="tab" data-tool="count" data-t="counter"></button><button role="tab" data-tool="dict" data-t="dict"></button><button role="tab" data-tool="conv" data-t="conv"></button><button role="tab" data-tool="stash" data-t="stash"></button><button role="tab" data-tool="set" data-t="settings"></button></div>
+<section id="t-models" class="page wide" hidden><div id="mfil" class="stack"><div class="top"><h1 data-t="models"></h1></div><div class="tabs seg" role="tablist"><button role="tab" data-tab="models" data-t="models"></button><button role="tab" data-tab="gallery" data-t="gallery"></button></div><label class="find"><span class="sr" data-t="search"></span><input id="mq" type="search"></label><div class="chips" id="mchips"></div><div id="mcats" class="sec"></div><span id="mcount" role="status"></span></div><div class="grid" id="mgal"></div><div id="model" class="page" style="padding:0;width:100%" hidden></div></section>
+<section id="t-learn" class="page" hidden></section>
+<section id="t-profile" class="page" hidden></section>
+<section id="t-tools" class="page" hidden><div class="top"><button class="ib" data-back="profile"></button><h1 data-t="tools"></h1></div><div class="tabs four" role="tablist"><button role="tab" data-tool="count" data-t="counter"></button><button role="tab" data-tool="stash" data-t="stash"></button><button role="tab" data-tool="conv" data-t="conv"></button><button role="tab" data-tool="set" data-t="settings"></button></div>
 <div id="o-count" class="stack"><div id="counters" class="stack"></div><button id="addc" class="main" data-t="addCounter"></button></div>
-<div id="o-dict" class="stack" hidden></div><div id="o-conv" class="stack" hidden></div><div id="o-stash" class="stack" hidden></div><div id="o-set" class="stack" hidden></div></section>
-<section id="t-projects" class="page" hidden><div class="tabs" role="tablist" id="ptabs"><button role="tab" data-mine="projects"></button><button role="tab" data-mine="files"></button><button role="tab" data-mine="album"></button></div><div id="remind"></div><div id="q-files" class="stack" hidden></div><div id="q-album" class="stack" hidden></div><div id="q-projects" class="stack"><button id="newp" class="main" data-t="newProject"></button><div id="plist" style="display:grid;gap:12px"></div><small data-t="local"></small></div></section>
+<div id="o-conv" class="stack" hidden></div><div id="o-stash" class="stack" hidden></div><div id="o-set" class="stack" hidden></div></section>
+<section id="t-projects" class="page" hidden><div class="top"><h1 data-t="projects"></h1></div><div class="tabs" role="tablist" id="ptabs"><button role="tab" data-mine="projects"></button><button role="tab" data-mine="files"></button><button role="tab" data-mine="album"></button></div><div id="remind"></div><div id="q-files" class="stack" hidden></div><div id="q-album" class="stack" hidden></div><div id="q-projects" class="stack"><div id="plist" class="stack"></div><button id="newp" data-t="newProject"></button><small data-t="local"></small></div></section>
 <div id="focusv" hidden><div class="line"><button id="fclose" data-t="close"></button><button id="fwake" data-t="awake"></button><span id="awake" role="status"></span></div><p id="fno"></p><div id="ftx"></div><button id="fnext" data-t="nextRow"></button><button id="fprev" data-t="prevRow"></button></div>
 <div id="reader" hidden><div class="line"><button id="rclose"></button><button id="rprev">‹</button><span id="rpage" aria-live="polite"></span><button id="rnext">›</button><button id="rout">−</button><button id="rin">+</button></div><p id="rmsg" role="status"></p><div id="rview" tabindex="0"><div id="rsheet"><canvas id="rcv"></canvas><div id="rband"></div></div></div><div id="rbar"><button id="rup">↑</button><button id="rgo" class="main"></button><div id="rcount" aria-live="polite">0</div><button id="rless">−1</button><button id="rthin"></button><button id="rthick"></button></div></div>
 <dialog id="photo"><div class="stack"><img id="phimg" alt=""><label class="f"><span id="phl"></span><input id="phn" type="text" maxlength="120"></label><button id="phsave"></button><button id="phdel"></button><button id="phclose" class="main"></button></div></dialog>
-<dialog id="anim"><div class="stack"><h2 id="anh"></h2><svg id="ansvg" viewBox="0 0 200 128"></svg><p id="ant" aria-live="polite"></p><div class="line"><button id="anprev" class="grow"></button><button id="anplay" class="grow"></button><button id="annext" class="grow"></button></div><label class="check"><input id="anslow" type="checkbox"><span id="ansl"></span></label><button id="anclose" class="main"></button></div></dialog>
+<dialog id="anim"><div class="stack"><h2 id="anh"></h2><svg id="ansvg" viewBox="0 0 200 128"></svg><p id="ant" aria-live="polite"></p><div class="line"><button id="anprev" class="grow"></button><button id="anplay" class="grow"></button><button id="annext" class="grow"></button></div><label class="check"><input id="anslow" type="checkbox"><span id="ansl"></span></label><button id="andone" class="main"></button><button id="anclose"></button></div></dialog>
 <dialog id="buy"><div class="stack"><canvas id="bcv" width="328" height="328"></canvas><h2 id="bname"></h2><p id="btext"></p><button id="bone" class="main"></button><button id="ball"></button><button id="bno" data-t="close"></button></div></dialog>
+<nav id="nav" role="tablist"><button role="tab" data-tab="home" data-ic="home" data-t="home"></button><button role="tab" data-tab="models" data-ic="grid" data-t="models"></button><button role="tab" data-tab="learn" data-ic="book" data-t="learn"></button><button role="tab" data-tab="projects" data-ic="yarn" data-t="projects"></button><button role="tab" data-tab="profile" data-ic="user" data-t="profile"></button></nav>
 <div class="ad" id="adBottom" data-t="ad"></div>
 <script src="patterns.js"></script>
 <script src="patterns-gen.js"></script>
@@ -180,7 +73,9 @@ li button[aria-current=true]{background:var(--gold);color:#2b0d18}
 <script src="models-more.js"></script>
 <script src="guide.js"></script>
 <script src="anim.js"></script>
+<script src="icons.js"></script>
 <script src="app.js"></script>
+<script src="ui.js"></script>
 <script src="extra.js"></script>
 </body>
 </html>

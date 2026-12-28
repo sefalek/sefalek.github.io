@@ -9,7 +9,7 @@ abstract class CopyWeb extends DefaultTask {
     @Inject abstract FileSystemOperations getFs()
     @TaskAction void run() { fs.sync { from(files.asFileTree); into(out.dir('www')) } }
 }
-def copyWeb = tasks.register('copyWeb', CopyWeb) { files.from(fileTree('../../crafts') { exclude '*.cjs', 'sw.js', 'privacy.html' }) }
+def copyWeb = tasks.register('copyWeb', CopyWeb) { files.from(fileTree('../../crafts') { exclude '*.cjs', 'sw.js', 'privacy.html', 'toy-shapes.txt' }) }
 androidComponents { onVariants(selector().all()) { it.sources.assets.addGeneratedSourceDirectory(copyWeb) { t -> t.out } } }
 
 // Signing key: crafts-android/keystore.properties (never committed) with storeFile, storePassword, keyAlias, keyPassword.
