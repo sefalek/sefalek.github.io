@@ -56,7 +56,7 @@ const PATTERNS=[
 ['avocado','Avokado','Avocado','food',g=>{ g.c('D'); g.o(50,64,35,34); g.o(50,34,22,30); g.p(29,34,71,34,84,58,16,58); g.c('L-'); g.o(50,64,27,26); g.o(50,36,14.5,22); g.p(36,38,64,38,75,58,25,58); g.c('N'); g.o(50,66,14.5,14.5); }],
 ['carrot','Havuç','Carrot','food',g=>{ g.c('G'); g.l(7,50,30,50,2); g.l(7,48,30,32,6); g.l(7,52,30,68,6); g.c('O'); g.p(28,32,38,25,62,25,72,32,66,56,50,99,34,56); g.c('N-'); g.l(3,32,44,48,44); g.l(3,68,56,54,56); g.l(3,40,68,50,68); }],
 ['icecream','Dondurma','Ice cream','food',g=>{ g.c('T'); g.p(26,52,74,52,50,99); g.c('N-'); g.l(2.6,36,54,56,84); g.l(2.6,64,54,44,84); g.l(2.6,50,54,62,74); g.l(2.6,50,54,38,74); g.c('P'); g.o(34,42,18,16); g.o(66,42,18,16); g.c('C'); g.o(50,24,20,19); g.c('R'); g.o(50,6,6,6); }],
-['cupcake','Küçük kek','Cupcake','food',g=>{ g.c('B'); g.p(18,58,82,58,72,97,28,97); g.c('S-'); for(const [a,b] of [[34,38],[50,50],[66,62]]) g.l(4,a,60,b,95); g.c('P'); g.o(50,48,40,14); g.o(50,33,30,13); g.o(50,20,19,11); g.c('R'); g.o(50,8,7.5,7.5); g.c('W-'); for(const [x,y] of [[30,46],[48,34],[66,48],[58,20],[40,52]]) g.o(x,y,3,3); }],
+['cupcake','Kap kek','Cupcake','food',g=>{ g.c('B'); g.p(18,58,82,58,72,97,28,97); g.c('S-'); for(const [a,b] of [[34,38],[50,50],[66,62]]) g.l(4,a,60,b,95); g.c('P'); g.o(50,48,40,14); g.o(50,33,30,13); g.o(50,20,19,11); g.c('R'); g.o(50,8,7.5,7.5); g.c('W-'); for(const [x,y] of [[30,46],[48,34],[66,48],[58,20],[40,52]]) g.o(x,y,3,3); }],
 ['coffee','Kahve fincanı','Coffee cup','food',g=>{ g.c('A'); g.M2(()=>g.l(4.5,34,30,30,22,38,14,34,4)); g.c('N'); g.p(12,40,76,40,70,78,58,86,30,86,18,78); g.l(7,74,48,92,48,92,66,72,70); g.r(6,90,76,7); g.c('R-'); heart(g,44,62,26); }],
 /* love, baby */
 ['heart','Kalp','Heart','love',g=>{ g.c('R'); g.H(); }],
@@ -73,7 +73,7 @@ const PATTERNS=[
 ['xmas','Süslü çam','Decorated tree','season',g=>{ g.c('G'); g.p(50,8,74,36,26,36); g.p(50,24,84,60,16,60); g.p(50,42,95,86,5,86); g.c('N'); g.r(43,86,14,13); g.c('Y'); g.p(...starPts(5,13,6,50,10)); g.c('R-'); for(const [x,y] of [[42,34],[60,46],[34,54],[52,62],[72,74],[28,76],[50,79]]) g.o(x,y,4,4); }],
 ['gift','Hediye','Gift','season',g=>{ g.c('R'); g.r(10,46,80,52); g.r(4,30,92,18); g.c('Y-'); g.r(42,30,16,68); g.c('Y'); g.M(()=>{g.l(7,50,28,34,8,20,14,26,26,50,28);}); }],
 ['bell','Çan','Bell','season',g=>{ g.c('Y'); g.o(50,34,25,28); g.p(25,34,75,34,80,66,94,80,6,80,20,66); g.o(50,6,6,6); g.c('N'); g.o(50,89,9,9); g.c('N-'); g.r(18,64,64,5); }],
-['cane','Şeker baston','Candy cane','season',g=>{ g.c('R'); g.l(17,36,92,36,34,42,18,56,12,70,20,74,36); g.c('W-'); for(const y of [82,62,42]) g.p(26,y+5,46,y-7,46,y+2,26,y+14); g.p(40,4,52,2,58,20,48,24); g.p(64,26,82,20,84,30,66,34); }],
+['cane','Şeker baston','Candy cane','season',g=>{ g.c('R'); g.l(17,36,92,36,34,42,18,56,12,70,20,74,36); g.c('P'); for(const y of [82,62,42]) g.p(26,y+5,46,y-7,46,y+2,26,y+14); g.p(40,4,52,2,58,20,48,24); g.p(64,26,82,20,84,30,66,34); }],
 ['stocking','Yılbaşı çorabı','Stocking','season',g=>{ g.c('R'); g.p(28,20,64,20,64,60,90,72,96,86,86,97,54,97,32,82); g.c('A'); g.r(22,4,48,18); g.c('G-'); g.p(78,68,96,80,92,94,76,96); g.c('Y-'); g.r(31,34,33,6); g.r(32,48,32,6); }],
 /* sky and sea */
 ['sun','Güneş','Sun','sky',g=>{ g.c('O'); g.Q(8,()=>g.p(50,0,42,20,58,20)); g.c('Y'); g.o(50,50,27,27); g.c('N-'); g.M(()=>g.o(40,45,3.6,4)); g.l(4,38,57,50,63,62,57); }],
@@ -89,22 +89,22 @@ const PATTERNS=[
 /* traditional and geometric */
 ['star8','Sekiz köşeli yıldız','Eight-point star','geo',g=>{ g.c('R'); g.Q(4,()=>g.M(()=>g.p(50,50,50,28,28,6,28,28))); g.c('Y-'); g.p(50,40,60,50,50,60,40,50); }],
 ['nordic','İskandinav gülü','Nordic rose','geo',g=>{ g.c('B'); g.Q(8,()=>g.p(50,48,40,26,50,4,60,26)); g.c('E-'); g.Q(4,()=>g.o(50,24,3.5,8)); g.c('R'); g.Q(4,()=>g.p(4,4,20,4,4,20)); }],
-['kilim','Kilim göbeği','Kilim diamond','geo',g=>{ const d=(k,s)=>{g.c(k);g.p(50,50-s,50+s,50,50,50+s,50-s,50);}; d('R',50); d('E-',40); d('B',32); d('Y-',20); d('R',12); g.c('G'); g.Q(4,()=>{g.p(0,0,24,0,0,24);}); }],
+['kilim','Kilim göbeği','Kilim medallion','geo',g=>{ const d=(k,s)=>{g.c(k);g.p(50,50-s,50+s,50,50,50+s,50-s,50);}; d('R',50); d('E-',40); d('B',32); d('Y-',20); d('R',12); g.c('G'); g.Q(4,()=>{g.p(0,0,24,0,0,24);}); }],
 ['zigzag','Zikzak','Zigzag','geo',g=>{ ['R','Y-','B','G-','O','V-'].forEach((k,i)=>{g.c(k);const y=i*20-4;const q=[];for(let x=0;x<=100;x+=12.5)q.push(x,y+((x/12.5)%2?12:0));g.l(8,...q);}); }],
-['argyle','Baklava deseni','Argyle','geo',g=>{ const d=(x,y)=>g.p(x,y-25,x+25,y,x,y+25,x-25,y); g.c('G'); d(25,25);d(75,25);d(25,75);d(75,75); g.c('R'); d(50,50);d(0,50);d(100,50);d(50,0);d(50,100);d(0,0);d(100,0);d(0,100);d(100,100); g.c('C-'); for(const k of [-50,0,50]){g.l(2.4,k,0,k+100,100);g.l(2.4,100-k,0,-k,100);} }],
+['argyle','Baklava deseni','Argyle','geo',g=>{ const d=(x,y)=>g.p(x,y-25,x+25,y,x,y+25,x-25,y); g.c('G-'); d(25,25);d(75,25);d(25,75);d(75,75); g.c('R'); d(50,50);d(0,50);d(100,50);d(50,0);d(50,100);d(0,0);d(100,0);d(0,100);d(100,100); g.c('C-'); for(const k of [-50,0,50]){g.l(2.4,k,0,k+100,100);g.l(2.4,100-k,0,-k,100);} }],
 ['greek','Yunan anahtarı','Greek key','geo',g=>{ g.c('B'); g.r(0,4,100,8); g.r(0,88,100,8); for(const x of [2,52]) g.l(7,x+3,78,x+3,24,x+39,24,x+39,62,x+17,62,x+17,44,x+27,44); g.r(0,74,100,7); }],
 ['mandala','Mandala','Mandala','geo',g=>{ g.c('V'); g.Q(12,()=>g.o(50,10,7,10)); g.c('P-'); g.o(50,50,33,33); g.c('R'); g.Q(8,()=>g.o(50,30,7,12)); g.c('Y-'); g.o(50,50,14,14); g.c('V'); g.o(50,50,7,7); }],
 ['carnation','Çini karanfil','Tile carnation','geo',g=>{ g.c('G'); g.l(5,50,56,50,98); g.M(()=>g.l(6,50,92,30,84,18,62)); g.c('R'); g.p(50,60,8,30,16,12,26,20,32,4,42,14,50,0,58,14,68,4,74,20,84,12,92,30); g.c('E-'); g.l(3,50,52,50,20); g.M(()=>g.l(3,48,52,28,24)); g.c('B'); g.p(38,50,62,50,56,66,44,66); }],
 /* nature */
 ['poppy','Gelincik','Poppy','nature',g=>{ g.c('G'); g.l(4,50,50,46,98); g.l(4,48,80,28,66); g.c('R'); g.o(30,34,24,22); g.o(70,34,24,22); g.o(50,24,24,20); g.o(50,48,26,18); g.c('K-'); g.o(50,38,10,10); }],
-['acorn','Meşe palamudu','Acorn','nature',g=>{ g.c('T'); g.p(18,42,82,42,76,70,50,96,24,70); g.c('N-'); g.o(50,34,38,18); g.r(14,32,72,12); g.l(6,50,18,56,4); }],
+['acorn','Meşe palamudu','Acorn','nature',g=>{ g.c('T'); g.p(18,42,82,42,76,70,50,96,24,70); g.c('N'); g.o(50,32,38,18); g.r(14,30,72,10); g.c('E-'); g.r(10,41,80,4); g.c('N'); g.l(6,50,18,56,4); }],
 ['lotus','Nilüfer','Lotus','nature',g=>{ g.c('G'); g.o(50,82,46,10); g.c('P'); g.M(()=>{g.p(50,78,4,58,10,34,34,46);}); g.c('V-'); g.M(()=>g.p(50,78,18,46,28,18,44,40)); g.c('P'); g.p(50,80,34,44,50,8,66,44); }],
 ['vase','Vazoda çiçekler','Flowers in a vase','nature',g=>{ g.c('G'); g.l(3.5,50,64,50,24); g.l(3.5,48,64,26,32); g.l(3.5,52,64,74,32); g.c('R'); g.o(50,18,13,13); g.c('Y'); g.o(24,30,12,12); g.c('V'); g.o(76,30,12,12); g.c('E-'); g.o(50,18,4,4); g.o(24,30,4,4); g.o(76,30,4,4); g.c('B'); g.p(34,56,66,56,62,66,74,80,66,98,34,98,26,80,38,66); g.c('S-'); g.r(28,78,44,5); }],
 ['wreath','Çelenk','Wreath','nature',g=>{ g.c('G'); g.Q(12,()=>{g.o(50,14,7,13,.7);}); g.c('L'); g.Q(12,()=>g.o(56,20,5,9,-.6)); g.c('R-'); g.Q(6,()=>g.o(50,16,5,5)); }],
 ['bamboo','Bambu','Bamboo','nature',g=>{ g.c('L'); g.r(24,0,14,100); g.r(60,0,14,100); g.c('G-'); for(const y of [22,50,78]) g.r(22,y,18,4); for(const y of [12,40,68]) g.r(58,y,18,4); g.c('G'); g.o(50,30,12,5,-.5); g.o(88,24,12,5,-.5); g.o(12,60,11,5,.5); g.o(50,84,11,5,.4); }],
 ['bluebell','Çan çiçeği','Bluebell','nature',g=>{ g.c('G'); g.l(4,30,98,34,50,50,16,72,14); g.p(28,98,8,54,20,60); g.c('B'); for(const [x,y] of [[44,34],[60,26],[78,26]]) {g.o(x,y,9,9);g.p(x-9,y,x+9,y,x+12,y+20,x+5,y+15,x,y+21,x-5,y+15,x-12,y+20);} }],
 ['seedling','Fide','Seedling','nature',g=>{ g.c('G'); g.l(5,50,66,50,34); g.o(30,28,22,12,.45); g.o(70,22,22,12,-.45); g.c('O'); g.p(24,62,76,62,68,98,32,98); g.c('N-'); g.r(20,60,60,9); }],
-['pansy','Hercai menekşe','Pansy','nature',g=>{ g.c('V'); g.o(32,28,24,23); g.o(68,28,24,23); g.c('Y'); g.o(24,58,20,19); g.o(76,58,20,19); g.o(50,72,28,24); g.c('K-'); g.p(50,46,34,62,50,66,66,62); g.l(3,50,60,50,80); g.l(3,46,60,40,76); g.l(3,54,60,60,76); g.c('O'); g.o(50,50,6,5); }],
+['pansy','Hercai menekşe','Pansy','nature',g=>{ g.c('V'); g.o(32,28,24,23); g.o(68,28,24,23); g.c('Y'); g.o(24,58,20,19); g.o(76,58,20,19); g.o(50,72,28,24); g.c('K-'); g.l(3,50,60,50,80); g.l(3,46,60,40,76); g.l(3,54,60,60,76); g.c('O'); g.o(50,50,6,5); }],
 /* animals */
 ['lion','Aslan','Lion','animal',g=>{ g.c('N'); g.Q(12,()=>g.o(50,14,12,14)); g.o(50,50,38,38); g.c('Y'); g.o(50,52,30,29); eyes(g,38,46,4.5); g.c('K-'); g.p(42,56,58,56,50,64); g.l(3,50,62,50,68,42,72); g.l(3,50,68,58,72); }],
 ['pig','Domuzcuk','Pig','animal',g=>{ g.c('P'); g.o(50,54,42,38); g.M(()=>g.p(12,40,14,8,42,22)); eyes(g,32,46,4.5); g.c('R-'); g.o(50,64,17,12); g.c('K-'); g.M(()=>g.o(44,64,3,4.5)); }],
@@ -137,14 +137,14 @@ const PATTERNS=[
 ['candy','Şeker','Candy','food',g=>{ g.c('P'); g.M(()=>g.p(30,50,4,26,2,50,4,74)); g.c('R'); g.o(50,50,26,26); g.c('W-'); g.p(38,26,48,24,34,72,28,64); g.p(58,25,68,31,54,76,44,75); }],
 ['corn','Mısır','Corn','food',g=>{ g.c('Y'); g.o(50,42,19,38); g.c('O-'); for(const x of [41,50,59]) g.l(2.4,x,8,x,70); for(let y=18;y<72;y+=10) g.l(2.4,33,y,67,y); g.c('G'); g.M(()=>g.p(50,98,40,96,20,68,20,36,38,62,50,82)); }],
 ['eggplant','Patlıcan','Eggplant','food',g=>{ g.c('V'); g.o(40,66,30,30); g.p(34,38,62,20,78,34,68,72); g.o(66,34,14,14); g.c('G'); g.p(52,20,66,12,82,14,88,28,84,40,74,32,66,30,58,28); g.l(7,76,18,88,4); g.c('E-'); g.o(28,58,4,11,.4); }],
-['cakeslice','Pasta dilimi','Cake slice','food',g=>{ g.c('C'); g.p(8,44,92,44,92,92,8,92); g.c('P'); g.p(8,30,60,14,92,30,92,46,8,46); g.c('R-'); g.r(8,64,84,8); g.c('P'); g.o(22,46,7,8); g.o(46,47,7,10); g.o(72,46,7,8); g.c('R'); g.o(56,12,10,10); }],
+['cakeslice','Pasta dilimi','Cake slice','food',g=>{ g.c('C-'); g.p(8,44,92,44,92,92,8,92); g.c('N'); g.r(8,44,4,48); g.r(88,44,4,48); g.r(8,88,84,5); g.c('P'); g.p(8,30,60,14,92,30,92,46,8,46); g.c('R'); g.r(8,64,84,8); g.c('P'); g.o(22,46,7,8); g.o(46,47,7,10); g.o(72,46,7,8); g.c('R'); g.o(56,12,10,10); }],
 ['popsicle','Çubuk dondurma','Popsicle','food',g=>{ g.c('T'); g.r(43,68,14,30); g.c('R'); g.o(50,28,26,26); g.r(24,28,52,12); g.c('Y'); g.r(24,38,52,18); g.c('G'); g.r(24,54,52,18); g.c('W-'); g.r(34,20,6,40); }],
 ['teapot','Çaydanlık','Teapot','food',g=>{ g.c('B'); g.o(48,62,32,28); g.p(74,56,98,34,100,42,82,76); g.l(6,20,48,4,48,4,70,22,74); g.r(30,86,36,7); g.o(48,34,18,8); g.o(48,20,6,6); g.c('S-'); g.r(26,40,44,4); g.c('Y-'); g.o(48,64,9,9); g.c('R-'); g.Q2(48,64,()=>g.o(48,53,4,5)); }],
 ['friedegg','Sahanda yumurta','Fried egg','food',g=>{ g.c('K'); g.o(42,54,40,38); g.l(10,72,34,98,10); g.c('A-'); g.o(42,54,33,31); g.c('W'); g.o(36,48,17,16); g.o(52,60,16,15); g.o(36,64,12,11); g.c('Y-'); g.o(43,54,10,10); }],
 /* love */
 ['letter','Aşk mektubu','Love letter','love',g=>{ g.c('P'); g.r(4,24,92,60); g.c('E-'); g.l(3.4,4,26,50,60,96,26); g.l(3.4,4,84,36,52); g.l(3.4,96,84,64,52); g.c('R'); heart(g,50,54,32); }],
 ['ring','Yüzük','Ring','love',g=>{ g.c('Y'); g.o(50,66,33,32); g.c('E-'); g.o(50,66,23,22); g.c('S'); g.p(34,6,66,6,78,20,50,42,22,20); g.c('W-'); g.l(2.8,24,20,76,20); g.l(2.8,40,20,50,40); g.l(2.8,60,20,50,40); }],
-['onesie','Bebek tulumu','Baby bodysuit','love',g=>{ g.c('S'); g.p(28,10,72,10,98,30,88,48,76,42,76,70,60,94,40,94,24,70,24,42,12,48,2,30); g.c('E-'); g.o(50,10,14,9); g.c('R'); heart(g,50,48,28); g.c('B-'); g.o(44,88,2.6,2.6); g.o(56,88,2.6,2.6); }],
+['onesie','Bebek zıbını','Baby bodysuit','love',g=>{ g.c('S'); g.p(28,10,72,10,98,30,88,48,76,42,76,70,60,94,40,94,24,70,24,42,12,48,2,30); g.c('E-'); g.o(50,10,14,9); g.c('R'); heart(g,50,48,28); g.c('B-'); g.o(44,88,2.6,2.6); g.o(56,88,2.6,2.6); }],
 ['bottle','Biberon','Baby bottle','love',g=>{ g.c('T'); g.o(50,12,8,11); g.c('P'); g.r(30,20,40,12); g.c('S'); g.p(32,32,68,32,74,44,74,96,26,96,26,44); g.c('W'); g.r(32,56,36,34); g.c('B-'); for(const y of [54,66,78]) g.r(56,y,18,4); }],
 ['heartballoon','Kalp balon','Heart balloon','love',g=>{ g.c('R'); heart(g,50,34,70); g.p(50,64,42,74,58,74); g.c('P-'); g.o(34,24,6,8,.5); g.c('K'); g.l(2.8,50,74,44,82,56,90,50,99); }],
 /* holidays */
@@ -177,12 +177,12 @@ const PATTERNS=[
 ['button','Düğme','Button','home',g=>{ g.c('V'); g.o(50,50,46,46); g.c('P-'); g.o(50,50,37,37); g.c('V'); g.o(50,50,32,32); g.c('E-'); g.Q(4,()=>g.o(39,39,6.5,6.5)); }],
 ['kite','Uçurtma','Kite','home',g=>{ g.c('R'); g.p(58,2,58,38,30,34); g.p(58,38,86,34,58,72); g.c('Y'); g.p(58,2,86,34,58,38); g.p(30,34,58,38,58,72); g.c('B'); g.l(3,58,72,46,80,54,88,40,98); g.p(46,80,36,74,38,86); g.p(46,80,56,76,56,86); }],
 ['guitar','Gitar','Guitar','home',g=>{ g.c('T'); g.o(30,72,25,24); g.o(46,54,19,18); g.c('N'); g.l(8,42,60,82,18); g.l(12,82,18,92,8); g.c('K-'); g.o(40,60,8.5,8.5); g.l(4.5,18,74,30,86); }],
-['football','Futbol topu','Football','home',g=>{ g.c('A'); g.o(50,50,46,46); g.c('W'); g.o(50,50,41,41); g.c('K-'); g.p(50,34,65,45,59,62,41,62,35,45); g.Q(5,()=>{g.l(3,50,34,50,20);g.p(50,20,38,14,42,7,58,7,62,14);}); }],
+['football','Futbol topu','Soccer ball','home',g=>{ g.c('A'); g.o(50,50,46,46); g.c('W'); g.o(50,50,41,41); g.c('K-'); g.p(50,34,65,45,59,62,41,62,35,45); g.Q(5,()=>{g.l(3,50,34,50,20);g.p(50,20,38,14,42,7,58,7,62,14);}); }],
 /* traditional and geometric */
 ['ramshorn','Koçboynuzu','Ram’s horn','geo',g=>{ g.c('R'); g.r(45,14,10,72); g.M(()=>{g.l(8,48,20,14,20,14,42,30,42,30,32);g.l(8,48,80,14,80,14,58,30,58,30,68);}); g.c('B'); g.p(50,38,62,50,50,62,38,50); }],
 ['handsonhips','Elibelinde','Hands-on-hips','geo',g=>{ g.c('R'); g.p(50,2,62,14,50,26,38,14); g.r(45,22,10,30); g.M(()=>g.l(8,48,34,18,34,18,56,34,56)); g.p(50,44,84,96,16,96); g.c('Y-'); g.p(50,66,64,88,36,88); }],
 ['amulet','Muska','Amulet','geo',g=>{ g.c('B'); g.p(50,4,98,50,2,50); g.p(50,96,98,50,2,50); g.c('E-'); g.p(50,16,78,44,22,44); g.p(50,84,78,56,22,56); g.c('R'); g.p(50,26,66,42,34,42); g.p(50,74,66,58,34,58); }],
-['houndstooth','Kazayağı','Houndstooth','geo',g=>{ g.c('K'); for(let i=0;i<4;i++) for(let j=0;j<4;j++){const x=i*25,y=j*25;g.r(x,y,12.5,12.5);g.p(x+12.5,y,x+25,y,x+12.5,y+12.5);g.p(x,y+12.5,x+12.5,y+12.5,x,y+25);} }],
+['houndstooth','Kazayağı','Houndstooth','geo',g=>{ g.c('K'); for(let y=0;y<32;y++) for(let x=0;x<32;x++) if (((x+y)%4<2?x:y)%8<4) g.r(x*3.125,y*3.125,3.2,3.2); },{x:25,y:25,u:8}],
 ['scales','Balık pulu','Fish scales','geo',g=>{ const K=['B','S-','G']; for(let r=5;r>=-1;r--) for(let i=-1;i<5;i++){const x=i*25+(r%2?12.5:0)+12.5,y=r*18; g.c('E-');g.o(x,y,14,20);g.c(K[(r+3)%3]);g.o(x,y,11.5,17);} }],
 ['hexflower','Altıgen çiçekler','Hexagon flowers','geo',g=>{ const h=(x,y,r)=>g.p(...[0,1,2,3,4,5].flatMap(i=>[x+r*Math.cos(i*Math.PI/3+Math.PI/6),y+r*Math.sin(i*Math.PI/3+Math.PI/6)])); g.c('P'); for(let i=0;i<6;i++) h(50+28.5*Math.cos(i*Math.PI/3),50+28.5*Math.sin(i*Math.PI/3),14.5); g.c('Y-'); h(50,50,14.5); g.c('G'); for(let i=0;i<6;i++) h(50+49*Math.cos(i*Math.PI/3+Math.PI/6),50+49*Math.sin(i*Math.PI/3+Math.PI/6),12); }],
 ['pinwheel','Fırıldak','Pinwheel','geo',g=>{ g.c('R'); g.Q(4,()=>g.p(50,50,50,4,96,4)); g.c('Y'); g.Q(4,()=>g.p(50,50,50,4,27,27)); g.c('B-'); g.o(50,50,6,6); }],
@@ -191,9 +191,11 @@ const PATTERNS=[
 ];
 function heartUp(g,x,y,s){ g.o(x-s*.24,y-s*.17,s*.27,s*.27); g.o(x+s*.24,y-s*.17,s*.27,s*.27); g.p(x-s*.48,y-s*.04,x+s*.48,y-s*.04,x,y+s*.55); g.r(x-s*.26,y-s*.15,s*.52,s*.2); }
 // Draws a pattern on a canvas context scaled to 100 × 100. Returns the inks used, in order, and which stay open in filet.
+// an open detail is drawn one step off its ink, so that the same ink can be filled in one place and open in another
+const openShade=h=>'#'+(parseInt(h.slice(1),16)^1).toString(16).padStart(6,'0');
 function drawPattern(x,key,bg='#fff4e6'){
   const e=PATTERNS.find(q=>q[0]===key)||PATTERNS.find(q=>q[0]==='heart'), used=[], open=[]; let k;
-  const g={ c(s){ k=INKS[s[0]]; x.fillStyle=x.strokeStyle=k; const o=s.length>1; if(o&&s[0]==='E') k=x.fillStyle=x.strokeStyle=bg; const t=k+(o?'-':''); if(k!==bg&&!used.includes(t)) {used.push(t);} },
+  const g={ c(s){ k=INKS[s[0]]; const o=s.length>1; x.fillStyle=x.strokeStyle=o?openShade(k):k; if(o&&s[0]==='E') k=x.fillStyle=x.strokeStyle=bg; const t=k+(o?'-':''); if(k!==bg&&!used.includes(t)) {used.push(t);} },
     o(a,b,c,d,r=0){ x.beginPath(); x.ellipse(a,b,c,d,r,0,7); x.fill(); }, p(...a){ x.beginPath(); for(let i=0;i<a.length;i+=2) x.lineTo(a[i],a[i+1]); x.closePath(); x.fill(); }, r(a,b,c,d){ x.fillRect(a,b,c,d); },
     l(w,...a){ x.lineWidth=w; x.lineJoin=x.lineCap='round'; x.beginPath(); for(let i=0;i<a.length;i+=2) x.lineTo(a[i],a[i+1]); x.stroke(); }, w(a,b,r,s,t){ x.beginPath(); x.moveTo(a,b); x.arc(a,b,r,s,t); x.fill(); },
     M(f){ f(); x.save(); x.translate(100,0); x.scale(-1,1); f(); x.restore(); }, M2(f){ f(); x.save(); x.translate(20,0); f(); x.restore(); }, flip(f){ x.save(); x.translate(0,100); x.scale(1,-1); f(); x.restore(); }, ring(a,b,r,w){ x.lineWidth=w; x.beginPath(); x.arc(a,b,r,0,7); x.stroke(); },
@@ -205,4 +207,4 @@ function drawPattern(x,key,bg='#fff4e6'){
   return used;
 }
 const FREE=['daisy','tulip','leaf','cat','rabbit','butterfly','fish','strawberry','cherry','heart','hearts','teddy','snowflake','star','xmas','sun','anchor','house','star8','kilim'], PRICE=0.5;
-if (typeof module!=='undefined') module.exports={PATTERNS,GROUPS,INKS,FREE,PRICE};
+if (typeof module!=='undefined') module.exports={openShade,starPts,heart,PATTERNS,GROUPS,INKS,FREE,PRICE};
