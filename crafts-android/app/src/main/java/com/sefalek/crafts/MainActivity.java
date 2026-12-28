@@ -8,6 +8,7 @@ import android.content.pm.ApplicationInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
@@ -53,13 +54,16 @@ import java.util.Map;
 /** One screen: a banner, the web page from the app's own files, a banner. No server: work stays on the phone and in the user's Google backup. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net", HOME = "https://" + HOST + "/app/index.html";
-    private static final int OPEN = 1, SAVE = 2;
+    private static final int OPEN = 1, SAVE = 2, ASK_NOTES = 3;
+    static volatile boolean visible;
 
     private WebView web;
     private Shop shop;
     private FrameLayout top, bottom;
     private final List<AdView> ads = new ArrayList<>();
-    private boolean adsStarted;
+    private boolean adsStarted, adFree;
+    private volatile String go = "";
+    private boolean pageReady;
     private volatile boolean adOptions;
     private ConsentInformation consent;
     private ValueCallback<Uri[]> chooser;
@@ -68,6 +72,8 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        adFree = getPreferences(MODE_PRIVATE).getBoolean("adFree", false);
+        if (state == null) follow(getIntent());
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         top = slot();
@@ -99,8 +105,14 @@ public class MainActivity extends Activity {
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         web.loadUrl(HOME);
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
-        askConsent();
+        if (!adFree) askConsent();
     }
+
+    /** A tap on a reminder: the page opens what the reminder was about, as soon as it is loaded. */
+    private void follow(Intent i) { String g = i == null ? null : i.getStringExtra("go"); if (g != null) { go = g; if (pageReady) sendGo(); } }
+    private void sendGo() { if (!go.isEmpty()) { js("CRAFTS.follow(" + JSONObject.quote(go) + ")"); go = ""; } }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); follow(i); }
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] answers) { super.onRequestPermissionsResult(code, names, answers); if (code == ASK_NOTES) js("CRAFTS.notesAnswer()"); }
 
     private FrameLayout slot() { FrameLayout f = new FrameLayout(this); f.setVisibility(View.GONE); return f; }
 
@@ -111,8 +123,8 @@ public class MainActivity extends Activity {
     // Android 12 and older; newer phones use the callback registered in onCreate
     @SuppressLint("GestureBackNavigation") @SuppressWarnings("deprecation") @Override public void onBackPressed() { back(); }
 
-    @Override protected void onResume() { super.onResume(); web.onResume(); shop.refresh(); for (AdView a : ads) a.resume(); }
-    @Override protected void onPause() { for (AdView a : ads) a.pause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); visible = true; web.onResume(); shop.refresh(); for (AdView a : ads) a.resume(); }
+    @Override protected void onPause() { visible = false; for (AdView a : ads) a.pause(); super.onPause(); }
     @Override protected void onDestroy() { for (AdView a : ads) a.destroy(); shop.close(); WebView w = web; web = null; w.destroy(); super.onDestroy(); }
 
     // ---- the page comes from the app itself; every other address opens in the browser
@@ -142,6 +154,10 @@ public class MainActivity extends Activity {
     private static String mime(String p) {
         if (p.endsWith(".html")) return "text/html";
         if (p.endsWith(".js")) return "text/javascript";
+        if (p.endsWith(".css")) return "text/css";
+        if (p.endsWith(".webp")) return "image/webp";
+        if (p.endsWith(".woff2")) return "font/woff2";
+        if (p.endsWith(".json")) return "application/json";
         if (p.endsWith(".svg")) return "image/svg+xml";
         if (p.endsWith(".webmanifest")) return "application/manifest+json";
         return "application/octet-stream";
@@ -225,7 +241,15 @@ public class MainActivity extends Activity {
         }
         private boolean write(FileOutputStream o, String b64) { try { o.write(Base64.decode(b64, Base64.DEFAULT)); return true; } catch (IOException | RuntimeException e) { return false; } }
         @JavascriptInterface public void keepOn(boolean on) { runOnUiThread(() -> { if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
-        @JavascriptInterface public void ready() { shop.start(); }
+        @JavascriptInterface public void ready() { shop.start(); runOnUiThread(() -> { pageReady = true; sendGo(); }); }
+        @JavascriptInterface public void setNotes(String plan) { Notes.set(getApplicationContext(), plan); }
+        @JavascriptInterface public boolean canNotes() { return Notes.allowed(MainActivity.this); }
+        @JavascriptInterface public void askNotes() { runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTES); else js("CRAFTS.notesAnswer()"); }); }
+        @JavascriptInterface public void tryNote() { Notes.show(getApplicationContext(), 0); }
+        @JavascriptInterface public void noteSettings() {
+            Intent i = Build.VERSION.SDK_INT >= 26 ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()) : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+            runOnUiThread(() -> { try { startActivity(i); } catch (RuntimeException ignored) { } });
+        }
         @JavascriptInterface public String price(String id) { return shop.price(id); }
         @JavascriptInterface public void wantPrice(String id) { shop.want(id); }
         @JavascriptInterface public void buy(String id) { shop.buy(id); }
@@ -239,11 +263,24 @@ public class MainActivity extends Activity {
             () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, e -> startAds()), e -> startAds());
         startAds();
     }
+    /** Bought or refunded "no ads": the banners go or come back at once, and the answer is kept for the next start. */
+    void setAdFree(boolean yes) {
+        runOnUiThread(() -> {
+            if (yes == adFree || isDestroyed()) return;
+            adFree = yes;
+            getPreferences(MODE_PRIVATE).edit().putBoolean("adFree", yes).apply();
+            if (!yes) { askConsent(); return; }
+            for (AdView a : ads) a.destroy();
+            ads.clear();
+            adsStarted = false;
+            for (FrameLayout f : new FrameLayout[]{top, bottom}) { f.removeAllViews(); f.setVisibility(View.GONE); }
+        });
+    }
     private void startAds() {
         adOptions = consent.getPrivacyOptionsRequirementStatus() == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
-        if (adsStarted || !consent.canRequestAds() || isDestroyed()) return;
+        if (adFree || adsStarted || !consent.canRequestAds() || isDestroyed()) return;
         adsStarted = true;
-        new Thread(() -> MobileAds.initialize(this, st -> runOnUiThread(() -> { banner(top, R.string.ad_top); banner(bottom, R.string.ad_bottom); }))).start();
+        new Thread(() -> MobileAds.initialize(this, st -> runOnUiThread(() -> { if (adFree) { adsStarted = false; return; } banner(top, R.string.ad_top); banner(bottom, R.string.ad_bottom); }))).start();
     }
     private void banner(FrameLayout where, int unit) {
         if (isDestroyed()) return;

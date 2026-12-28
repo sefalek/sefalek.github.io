@@ -25,12 +25,14 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           T="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-35;google_apis;x86_64"
           yes | "$T/sdkmanager" "$I" emulator platform-tools > /dev/null
           echo no | "$T/avdmanager" create avd -n p -k "$I" -d pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd p -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &
-          A="$ANDROID_HOME/platform-tools/adb"
+          P=$!; A="$ANDROID_HOME/platform-tools/adb"
           for i in $(seq 90); do
+            kill -0 $P 2>/dev/null || break
             [ "$(timeout 8 "$A" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
             sleep 8
           done

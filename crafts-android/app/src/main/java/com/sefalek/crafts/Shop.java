@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Google Play purchases. Google keeps what the account bought, so a new phone gets it back by itself.
- * Products (one-time, never consumed): all_patterns and pattern_&lt;id&gt; (list: node crafts-android/products.cjs).
+ * Products (one-time, never consumed): no_ads and pattern_&lt;id&gt; (list: node crafts-android/products.cjs).
  */
 class Shop {
     private final MainActivity app;
@@ -39,7 +39,7 @@ class Shop {
         }).build();
     }
 
-    void start() { started = true; connect(() -> { refresh(); want("all_patterns"); }, () -> { }); }
+    void start() { started = true; connect(() -> { refresh(); want("no_ads"); }, () -> { }); }
     void close() { play.endConnection(); }
     private void say(String k) { app.js("CRAFTS.playSay('" + k + "')"); }
 
@@ -57,12 +57,14 @@ class Shop {
         play.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(ProductType.INAPP).build(), (r, list) -> {
             if (r.getResponseCode() != BillingResponseCode.OK) return;
             JSONArray own = new JSONArray();
+            boolean clean = false;
             for (Purchase p : list) {
                 if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
-                for (String id : p.getProducts()) own.put(id);
+                for (String id : p.getProducts()) { own.put(id); clean |= id.equals("no_ads"); }
                 // Google gives the money back after three days when a purchase is not acknowledged
                 if (!p.isAcknowledged()) play.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(), x -> { });
             }
+            app.setAdFree(clean);
             app.js("CRAFTS.playOwned(" + own + ")");
         });
     }

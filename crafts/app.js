@@ -1,15 +1,16 @@
 {
 'use strict';
+I18N.apply();
 const $ = id => document.getElementById(id), el = (n,p={},...k) => { const e=Object.assign(document.createElement(n),p); e.append(...k); return e; };
 /* Each craft: way it is read, size of one square in mm (w,h), look.
    read: flat = bottom up, rows alternate · c2c = diagonal from the bottom right · top = top down, left to right */
 const CRAFTS = {
   filet:{read:'flat',mm:[8,8]}, tapestry:{read:'flat',mm:[5,5]}, c2c:{read:'c2c',mm:[18,18]}, knit:{read:'flat',mm:[4.5,3.3]}, cross:{read:'top',mm:[1.8,1.8]},
   loom:{read:'top',mm:[1.3,1.6]}, fuse:{read:'top',mm:[5,5]}, latch:{read:'top',mm:[5,5]}, diamond:{read:'top',mm:[2.5,2.5]} };
-// To add a language: add a table here and an <option> in index.html.
+// Turkish and English are here, all other languages in lang/ (see i18n.js).
 const T = {
 en: { projectsS:'Projects', tools:'Tools', kind:'Type', levelT:'Level', search:'Search', favs:'Favourites', mine:'My patterns', tech:'Technique', all:'All', dict:'Stitches', show:'▶ Watch how', conv:'Sizes', stash:'My yarn', focus:'Start working (large view)', lefty:'I am left-handed', close:'Close', settings:'Settings', awake:'Keep the screen on', noawake:'This device does not allow it.', awakeHelp:'Off by default. When on, the screen does not turn off while the app is open. It uses more battery.', big:'Larger text', vib:'Vibrate when I move to the next row', theme:'Colours', themes:{'':'Light',dark:'Dark'}, techs:{hook:'Crochet',knit:'Knitting, flat',round:'Knitting, in the round'},
-  found:n=>`${n} found`, none:'Nothing matches. Change the filters.', favAdd:'Add to favourites', buyOne:p=>`Unlock this pattern · ${p}`, buyAll:p=>`Unlock all patterns · ${p}`, buyText:'Test version: nothing is charged and the pattern opens at once. Real payment starts in the store app.', patLevel:'Pattern', locked:p=>`Costs ${p}`,
+  found:n=>`${n} found`, none:'Nothing matches. Change the filters.', favAdd:'Add to favourites', buyOne:p=>`Unlock this pattern · ${p}`, noAds:p=>`Remove ads · ${p}`, noAdsT:'Use the app without ads', noAdsB:'Pay once; the banners at the top and bottom go away. Test version: nothing is charged.', noAdsOk:'Ads are removed', remindT:'Reminders', buyText:'Test version: nothing is charged and the pattern opens at once. Real payment starts in the store app.', patLevel:'Pattern', locked:p=>`Costs ${p}`,
   place:'Put a pattern on it', placeHelp:(w,h)=>`The picture goes on an area of ${w} × ${h} stitches.`, placeW:'Pattern width (stitches)', placeGo:'Open the chart', placeBig:'This area is too large for a chart. Choose a smaller size or thicker yarn.',
   note:(m,p)=>`This chart is for ${m}, ${p.en}. ${p.r0?`Work ${p.r0} rows as written, then follow the chart from row 1.`:'Follow the chart from the first row.'} Work it in ${p.k?'stockinette':'single crochet'}.${p.e?` Knit ${p.e} extra stitches at each side in garter stitch; they are not on the chart.`:''} Colourwork tightens the fabric, so swatch in pattern.`, odd:'These numbers are unusual for this fabric. Did you mix up stitches and rows?', needles:'Knitting needles', hooks:'Crochet hooks', convHelp:'Old UK sizes can differ by maker. When in doubt, use the mm size.', terms3:['Turkish','US name','UK name'],
   stName:'Yarn name', stG:'I have (g)', stSw:'Weight of a 10 × 10 cm swatch (g)', stP:'Price paid', stAdd:'Add yarn', stCan:'What can I make with it?', stNone:'Not enough for any model yet.', stHelp:'The list compares your yarn with the estimated need plus 10%. It shows the largest size your yarn is enough for.', stCost:c=>`cost about ${c}`,
@@ -35,7 +36,7 @@ en: { projectsS:'Projects', tools:'Tools', kind:'Type', levelT:'Level', search:'
     diamond:(w,h)=>`One square is one 2.5 mm drill. The chart has ${w*h} drills in total. Work a small area at a time so the glue stays clean.` },
   saved:'Image saved.', copied:'Instructions copied.', fail:'That did not work. Please try again.', badPhoto:'This file could not be opened as a photo.', full:'This device has no room left to save. Delete an old project.' },
 tr: { projectsS:'Projeler', tools:'Araçlar', kind:'Tür', levelT:'Zorluk', search:'Ara', favs:'Favoriler', mine:'Açık desenlerim', tech:'Teknik', all:'Hepsi', dict:'Teknikler', show:'▶ Nasıl yapıldığını izle', conv:'Numara', stash:'İplerim', focus:'Örmeye başla (büyük ekran)', lefty:'Solağım', close:'Kapat', settings:'Ayarlar', awake:'Ekran açık kalsın', noawake:'Bu cihaz buna izin vermiyor.', awakeHelp:'Normalde kapalıdır. Açarsanız uygulama açıkken ekran kararmaz. Pil daha çabuk biter.', big:'Yazılar büyük olsun', vib:'Sonraki sıraya geçince titresin', theme:'Renkler', themes:{'':'Açık',dark:'Koyu'}, techs:{hook:'Tığ',knit:'Düz şiş',round:'Daire şiş'},
-  found:n=>`${n} sonuç`, none:'Uyan bir şey yok. Süzgeçleri değiştirin.', favAdd:'Favorilere ekle', buyOne:p=>`Bu deseni aç · ${p}`, buyAll:p=>`Tüm desenleri aç · ${p}`, buyText:'Deneme sürümü: ücret alınmaz, desen hemen açılır. Gerçek ödeme mağaza uygulamasında başlayacak.', patLevel:'Desen', locked:p=>`Ücreti ${p}`,
+  found:n=>`${n} sonuç`, none:'Uyan bir şey yok. Süzgeçleri değiştirin.', favAdd:'Favorilere ekle', buyOne:p=>`Bu deseni aç · ${p}`, noAds:p=>`Reklamları kaldır · ${p}`, noAdsT:'Reklamsız kullan', noAdsB:'Bir kez ödersiniz, üstteki ve alttaki reklamlar kalkar. Deneme sürümü: ücret alınmaz.', noAdsOk:'Reklamlar kaldırıldı', remindT:'Bildirimler', buyText:'Deneme sürümü: ücret alınmaz, desen hemen açılır. Gerçek ödeme mağaza uygulamasında başlayacak.', patLevel:'Desen', locked:p=>`Ücreti ${p}`,
   place:'Üzerine desen koy', placeHelp:(w,h)=>`Resim ${w} × ${h} ilmeklik alana yerleşir.`, placeW:'Desen genişliği (ilmek)', placeGo:'Şemayı aç', placeBig:'Bu alan şema için çok büyük. Daha küçük beden veya daha kalın ip seçin.',
   note:(m,p)=>`Bu şema şunun için: ${m}, ${p.tr}. ${p.r0?`Tarifteki gibi ${p.r0} sıra örün, sonra şemayı 1. sıradan izleyin.`:'Şemayı ilk sıradan izleyin.'} ${p.k?'Düz örgüyle':'Sık iğneyle'} örülür.${p.e?` İki yanda ${p.e} ilmeklik haroşo kenar şemada yoktur, ayrıca örülür.`:''} Renkli örgü kumaşı daraltır; denemenizi desenli örün.`, odd:'Bu sayılar bu örgü için alışılmadık. İlmek ile sırayı karıştırmış olabilir misiniz?', needles:'Şişler', hooks:'Tığlar', convHelp:'Eski İngiliz numaraları üreticiye göre değişebilir. Emin değilseniz mm ölçüsünü kullanın.', terms3:['Türkçe','ABD adı','İngiltere adı'],
   stName:'İpin adı', stG:'Elimde (g)', stSw:'10 × 10 cm denemenin ağırlığı (g)', stP:'Ödediğim', stAdd:'İp ekle', stCan:'Bununla ne yapabilirim?', stNone:'Henüz hiçbir modele yetmiyor.', stHelp:'Liste, ipinizi tahmini ihtiyaç artı %10 ile karşılaştırır. Her modelin ipinize yeten en büyük bedeni gösterilir.', stCost:c=>`maliyeti yaklaşık ${c}`,
@@ -64,9 +65,10 @@ tr: { projectsS:'Projeler', tools:'Araçlar', kind:'Tür', levelT:'Zorluk', sear
 const KEY='crafts-v1', PK='crafts-p-';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fresh=(craft='filet')=>({id:uid(),name:'',craft,src:'motif',motif:'heart',text:'LOVE',w:41,border:true,thr:50,inv:false,n:6,mm:{},row:0,sel:1,photo:null,g:null});
-let A={fav:[],own:[],all:false,left:false,awake:false,big:false,vib:false,theme:'',name:'',avatar:'',recent:[],mp:{},learned:[],speed:{hook:15,knit:20},tool:'count',backupAt:0,reminded:0,stash:[],models:{},lang:(navigator.language||'en').startsWith('tr')?'tr':'en',tab:'home',cur:null,ids:[],counters:[{n:'',v:0}]}, S={...fresh(),auto:true};
+let A={fav:[],own:[],noads:false,notify:{on:false,asked:false,times:['10:00','15:00','20:00']},left:false,awake:false,big:false,vib:false,theme:'',name:'',avatar:'',recent:[],mp:{},learned:[],speed:{hook:15,knit:20},tool:'count',backupAt:0,reminded:0,stash:[],models:{},lang:I18N.lang,tab:'home',cur:null,ids:[],counters:[{n:'',v:0}]}, S={...fresh(),auto:true};
 let photo=null, zoom=10, fitted=true, past=[], future=[];
-const t=()=>T[A.lang], C=()=>CRAFTS[S.craft], mm=()=>S.mm[S.craft]||C().mm, ratio=()=>mm()[1]/mm()[0], two=()=>S.craft==='filet';
+I18N.table(T.en); if (I18N.on) T.en.terms3[0]=LANGS[I18N.lang]||'';
+const t=()=>T[A.lang]||T.en, C=()=>CRAFTS[S.craft], mm=()=>S.mm[S.craft]||C().mm, ratio=()=>mm()[1]/mm()[0], two=()=>S.craft==='filet';
 const LET=i=>String.fromCharCode(65+i);
 const dark=h=>{ const n=parseInt(h.slice(1),16); return (n>>16)*.299+(n>>8&255)*.587+(n&255)*.114<140; };
 
@@ -136,7 +138,7 @@ const arrow=r=>({top:'→',flat:r%2^A.left?'→':'←',c2c:A.left?(r%2?'↖':'�
 function runs(r) { const o=[]; for (const [x,y] of squares(r)) { const v=S.g.c[y*S.g.w+x], l=o[o.length-1]; l&&l[0]===v?l[1]++:o.push([v,1]); } return o; }
 const word=([v,n])=>two()?(v?t().x(n):t().o(n)):`${n} ${LET(v)}`;
 const rowText=r=>runs(r).map(word).join(', ');
-const num=(n,d=1)=>new Intl.NumberFormat(A.lang,{maximumFractionDigits:d}).format(n);
+const pct=n=>new Intl.NumberFormat(I18N.tag(A.lang),{style:'percent',maximumFractionDigits:0}).format(n), num=(n,d=1)=>new Intl.NumberFormat(I18N.tag(A.lang),{maximumFractionDigits:d}).format(n);
 const sizeText=()=>t().size(S.g.w,S.g.h,num(S.g.w*mm()[0]/10),num(S.g.h*mm()[1]/10));
 const howText=()=>{ const [x,y]=squares(0)[0]; return t().how[S.craft](S.g.w,S.g.h,S.g.c[y*S.g.w+x]); };
 const counts=()=>{ const o=S.g.p.map(()=>0); for (const v of S.g.c) o[v]++; return o; };
@@ -188,7 +190,7 @@ function texts() {
   $('rowno').textContent=`${t().row(S.row+1,rowCount())} ${arrow(S.row)}`;
   $('rowtx').replaceChildren(...runs(S.row).map(q=>two()?el('span',{className:'r',textContent:word(q)}):el('span',{className:'r'},q[1]+' ',chip(q[0]))));
   $('prev').disabled=!S.row; $('next').disabled=S.row===rowCount()-1; $('undo').disabled=!past.length; $('redo').disabled=!future.length;
-  $('wo').textContent=S.w; $('co').textContent=S.n; $('sum').textContent=sizeText(); { const m=S.panel&&MODELS.find(q=>q.k===S.panel.m), l=A.lang==='tr'?'tr':'en'; $('pnote').textContent=m?t().note(m[l],S.panel):''; $('how').textContent=m?t().note(m[l],S.panel):howText(); } focusDraw();
+  $('wo').textContent=S.w; $('co').textContent=S.n; $('sum').textContent=sizeText(); { const m=S.panel&&MODELS.find(q=>q.k===S.panel.m), l=A.lang==='tr'?'tr':'en'; $('pnote').textContent=m?t().note(m[l],{...S.panel,en:I18N.say(S.panel.en)}):''; $('how').textContent=m?t().note(m[l],{...S.panel,en:I18N.say(S.panel.en)}):howText(); } focusDraw();
   if (!two()) { const n=counts(); $('pal').replaceChildren(...S.g.p.map((_,v)=>{ const b=el('button',{},chip(v),num(n[v])); b.dataset.v=v; b.setAttribute('aria-pressed',v===S.sel); return b; })); $('pc').value=S.g.p[S.sel]; }
   const G=GUIDE[S.craft], L=A.lang==='tr'?0:1; $('kit').textContent=G.kit[L]; $('work').replaceChildren(...G.steps.map(q=>el('li',{textContent:q[L]})));
   const good=proof(); $('proof').textContent=good?t().proof(num(rowCount()),num(S.g.c.length)):t().proofBad; $('proof').style.color=good?'':'#d1264f'; grams();
@@ -202,8 +204,9 @@ function proof() { // reads the written rows back, square by square, and compare
 }
 function grams() { const yarn=['filet','tapestry','c2c','knit','latch'].includes(S.craft); $('gramsbox').hidden=!yarn; if (!yarn) return; const g=S.gr||0, f=n=>num(n*g/100,0); $('grout').textContent=g?t().gramsOut(f(S.g.c.length),two()?'':' ('+counts().map((n,v)=>`${LET(v)} ${f(n)}`).join(', ')+')'):t().gramsHelp; }
 /* ---------- pattern gallery and models ---------- */
-const money=n=>new Intl.NumberFormat(A.lang,{style:'currency',currency:'USD',maximumFractionDigits:n%1?2:0,minimumFractionDigits:n%1?2:0}).format(n);
-const PRICE_ALL=300, opened=k=>A.all||FREE.includes(k)||A.own.includes(k), PAT=new Map(PATTERNS.map(e=>[e[0],e])), li=()=>A.lang==='tr'?0:1;
+// what the page shows until Google Play sends the real price of the user's country
+const cur=()=>{ const l=A.lang==='tr'?'TR':(navigator.languages||[]).map(v=>v.split('-')).find(v=>v[1]&&PRICES[v[1].toUpperCase()])?.[1].toUpperCase(); return PRICES[l]||PRICES[PRICE_OF[A.lang]]||PRICES.US; }, money=k=>{ const [c,one,ads]=cur(), n=k==='ads'?ads:one; return A.lang==='tr'?`${n} TL`:new Intl.NumberFormat(I18N.tag(A.lang),{style:'currency',currency:c,minimumFractionDigits:n%1?2:0,maximumFractionDigits:n%1?2:0}).format(n); };
+const opened=k=>FREE.includes(k)||A.own.includes(k), PAT=new Map(PATTERNS.map(e=>[e[0],e])), li=()=>A.lang==='tr'?0:1;
 const inks=new Map(), level=k=>{ let v=inks.get(k); if (!v) { const [,x]=canvas(4,4); const n=new Set(drawPattern(x,k).map(u=>u.slice(0,7))).size; inks.set(k,v=n<2?1:n<4?2:3); } return v; }; // more colours, more work
 const thumbs=new Map(), thumb=k=>{ if (!thumbs.has(k)) thumbs.set(k,motif(k,41,41)); return thumbs.get(k); };
 function drawThumb(c,k,craft) { const x=c.getContext('2d'), q=thumb(k), z=c.width/41, f=craft==='filet'; q.c.forEach((v,i)=>{ x.fillStyle=f?(q.o[i]?'#C58F79':'#fff8f0'):q.p[v]; x.fillRect(i%41*z,(i/41|0)*z,f?z*.9:z,f?z*.9:z); }); }
@@ -215,16 +218,16 @@ const G={group:'',level:'',q:'',fav:false,free:false}, Mf={cat:'',level:'',tech:
 function gallery() {
   const L=li(), craft=A.pick||S.craft, out=[], q=norm(G.q); let n=0; $('gcraft').value=craft; seen.disconnect();
   for (const g in GROUPS) { if (G.group&&G.group!==g) continue; const all=PATTERNS.filter(e=>e[3]===g&&(!G.fav||A.fav.includes('p:'+e[0]))&&(!G.free||opened(e[0]))&&(!q||norm(e[1]+' '+e[2]+' '+GROUPS[g].join(' ')).includes(q))&&(!G.level||level(e[0])===+G.level)).sort((a,b)=>FREE.includes(b[0])-FREE.includes(a[0])); if (!all.length) continue; n+=all.length; out.push(el('h2',{textContent:`${GROUPS[g][L]} (${all.length})`}));
-    for (const e of all) { const k=e[0], b=el('button',{className:'tile'}), c=el('canvas',{width:164,height:164}); c.setAttribute('aria-hidden','true'); c.dataset.k=k; seen.observe(c); b.append(c,e[1+L]); b.dataset.k=k; const cell=el('div',{className:'cell'},b,star('p:'+k,e[1+L])); if (!opened(k)) { cell.append(el('span',{className:'tag glass',textContent:money(PRICE)})); b.setAttribute('aria-label',`${e[1+L]}. ${t().locked(money(PRICE))}`); } out.push(cell); } }
-  $('gal').replaceChildren(...out); $('gcount').textContent=n?t().found(num(n)):t().none; $('buyall').hidden=A.all; $('buyall').textContent=t().buyAll(cost('all')); $('gfav').setAttribute('aria-pressed',G.fav); $('gfree').setAttribute('aria-pressed',G.free);
+    for (const e of all) { const k=e[0], b=el('button',{className:'tile'}), c=el('canvas',{width:164,height:164}); c.setAttribute('aria-hidden','true'); c.dataset.k=k; seen.observe(c); b.append(c,e[1+L]); b.dataset.k=k; const cell=el('div',{className:'cell'},b,star('p:'+k,e[1+L])); if (!opened(k)) { cell.append(el('span',{className:'tag glass',textContent:money(k)})); b.setAttribute('aria-label',`${e[1+L]}. ${t().locked(money(k))}`); } out.push(cell); } }
+  $('gal').replaceChildren(...out); $('gcount').textContent=n?t().found(num(n)):t().none; $('gfav').setAttribute('aria-pressed',G.fav); $('gfree').setAttribute('aria-pressed',G.free);
 }
 let wanted=null, after=null;
-function shop(k,then) { wanted=k; after=then; const e=k&&PAT.get(k), c=$('bcv'); c.hidden=$('bone').hidden=!e; if (e) { drawThumb(c,k,A.pick||S.craft); $('bone').textContent=t().buyOne(cost(k)); } $('bname').textContent=e?e[1+li()]:t().gallery; $('btext').textContent=window.CRAFTS.shopText?.()||t().buyText; if (k) window.CRAFTS.wantPrice?.(k); $('ball').textContent=t().buyAll(cost('all')); $('ball').className=e?'':'main'; if (!$('buy').open) $('buy').showModal(); }
+function shop(k,then) { wanted=k; after=then; const e=k&&PAT.get(k), c=$('bcv'); c.hidden=$('bone').hidden=!e; if (e) { drawThumb(c,k,A.pick||S.craft); $('bone').textContent=t().buyOne(cost(k)); } $('bname').textContent=e?e[1+li()]:t().noAdsT; $('btext').textContent=window.CRAFTS.shopText?.(!e)||(e?t().buyText:t().noAdsB); window.CRAFTS.wantPrice?.(k||'ads'); $('ball').hidden=!!e; $('ball').textContent=t().noAds(cost('ads')); if (!$('buy').open) $('buy').showModal(); }
 // In the store app Google Play takes the payment and grant() runs only after it is confirmed (extra.js). On the test page it opens at once.
 const pay=(what,grant)=>window.CRAFTS.pay?window.CRAFTS.pay(what,grant):grant();
-const cost=k=>window.CRAFTS?.price?.(k)||money(k==='all'?PRICE_ALL:PRICE);
+const cost=k=>window.CRAFTS?.price?.(k)||money(k);
 const granted=()=>{ $('buy').close(); save(); language(); const f=after; after=null; f&&f(); };
-$('bone').onclick=()=>pay(wanted,()=>{ if (!A.own.includes(wanted)) A.own.push(wanted); granted(); }); $('ball').onclick=()=>pay('all',()=>{ A.all=true; granted(); }); $('bno').onclick=()=>$('buy').close(); $('buyall').onclick=()=>shop(null);
+$('bone').onclick=()=>pay(wanted,()=>{ if (!A.own.includes(wanted)) A.own.push(wanted); granted(); }); $('ball').onclick=()=>pay('ads',()=>{ A.noads=true; look(); granted(); window.CRAFTS.screen?.(A.tab); }); $('bno').onclick=()=>$('buy').close();
 function openPattern(k) { const p=fresh(A.pick||S.craft); p.motif=k; p.name=PAT.get(k)[1+li()]; p.auto=true;
   if (S.auto&&!S.edited) { A.ids=A.ids.filter(i=>i!==S.id); try { localStorage.removeItem(PK+S.id); } catch {} openProject(p,true); } else openProject(p); scrollTo(0,0); } // a pattern only looked at does not fill the project list
 $('gal').onclick=e=>{ if (starClick(e)) return; const b=e.target.closest('.tile'); if (!b) return; const k=b.dataset.k; opened(k)?openPattern(k):shop(k,()=>openPattern(k)); };
@@ -248,7 +251,7 @@ function controls() {
   const v={name:S.name,txt:S.text,w:S.w,thr:S.thr,col:S.n,gr:S.gr||'',mw:mm()[0],mh:mm()[1]}; for (const k in v) if (document.activeElement!==$(k)) $(k).value=v[k]; $('motif').value=S.motif; $('gcraft').value=A.pick||S.craft; $('inv').checked=S.inv; $('brd').checked=S.border;
 }
 function language() {
-  document.documentElement.lang=A.lang; document.title=t().title; 
+  document.documentElement.lang=A.lang; document.documentElement.dir=I18N.rtl?'rtl':'ltr'; document.title=t().title; 
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]); document.querySelectorAll('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic))); document.querySelectorAll('[data-back]').forEach(e=>e.setAttribute('aria-label',t().close)); document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',t()[e.dataset.a]));
   const made=(k,a,f)=>a.map(m=>{ const b=el('button',{textContent:f(m)}); b.dataset[k]=m; return b; });
   const L=A.lang==='tr'?0:1, name=e=>e[1+L];
@@ -280,9 +283,9 @@ function tools() {
 function settings() {
   const box=(k,id,run,help)=>{ const i=el('input',{type:'checkbox',id,checked:A[k]}); i.onchange=()=>{ A[k]=i.checked; run&&run(); save(); }; return el('div',{},el('label',{className:'check'},i,el('span',{textContent:t()[id==='left'?'lefty':k]})),...(help?[el('small',{textContent:help})]:[])); };
   const th=el('select',{id:'theme'}); th.append(...Object.entries(t().themes).map(([v,x])=>el('option',{value:v,textContent:x}))); th.value=A.theme; th.onchange=()=>{ A.theme=th.value; look(); save(); };
-  $('o-set').replaceChildren(el('div',{className:'card'},box('awake','setawake',wake,t().awakeHelp),box('left','left',()=>{ redraw(); texts(); }),box('big','big',look),...(navigator.vibrate?[box('vib','vib')]:[]),el('label',{className:'f'},el('span',{textContent:t().theme}),th)),el('div',{id:'backup',className:'stack'})); look(); window.CRAFTS?.backup?.();
+  $('o-set').replaceChildren(el('div',{className:'card'},box('awake','setawake',wake,t().awakeHelp),box('left','left',()=>{ redraw(); texts(); }),box('big','big',look),...(navigator.vibrate?[box('vib','vib')]:[]),el('label',{className:'f'},el('span',{textContent:t().theme}),th)),el('div',{id:'notify',className:'card'}),el('div',{id:'backup',className:'stack'})); look(); window.CRAFTS?.notify?.(); window.CRAFTS?.backup?.();
 }
-const look=()=>{ const r=document.documentElement; if (A.theme!=='dark') A.theme=''; A.theme?r.dataset.theme=A.theme:delete r.dataset.theme; A.big?r.dataset.big=1:delete r.dataset.big; $('fwake').setAttribute('aria-pressed',A.awake); };
+const look=()=>{ const r=document.documentElement; if (A.theme!=='dark') A.theme=''; A.theme?r.dataset.theme=A.theme:delete r.dataset.theme; A.big?r.dataset.big=1:delete r.dataset.big; A.noads?r.dataset.noads=1:delete r.dataset.noads; $('fwake').setAttribute('aria-pressed',A.awake); };
 function yarns() {
   const L=A.lang==='tr'?'tr':'en', out=A.stash.map((y,i)=>{ const f=(k,label,type)=>{ const n=el('input',{type,id:`y${i}${k}`,value:y[k]||''}); if (type==='number') { n.inputMode='decimal'; n.min=0; n.step='any'; } n.oninput=()=>{ y[k]=type==='number'?Math.max(0,+n.value||0):n.value; save(); list(); }; return el('label',{className:'f'},el('span',{textContent:label}),n); }, res=el('div',{className:'stack'});
     const list=()=>{ if (!(y.g>0&&y.s>0)) return res.replaceChildren(el('small',{textContent:t().stHelp})); const fits=MODELS.flatMap(m=>{ for (let z=m.sizes.length-1;z>=0;z--) { const o=m.make(m.sizes[z],m.S,m.R), need=(o.cm2||area(m,m.sizes[z],o.size))*y.s/100*1.1; if (need<=y.g) return [[m,z,need]]; } return []; }).sort((a,b)=>b[2]-a[2]);
@@ -354,7 +357,7 @@ $('png').onclick=async()=>{ try { const c=el('canvas'), z=Math.max(24,24/ratio()
     $('msg').textContent=t().saved; } catch { $('msg').textContent=t().fail; } };
 
 /* ---------- start ---------- */
-{ const a=get(KEY); if (a&&T[a.lang]&&Array.isArray(a.ids)&&Array.isArray(a.counters)) { for (const k in A) if (k!=='cur'&&k in a&&(typeof a[k]!==typeof A[k]||Array.isArray(a[k])!==Array.isArray(A[k])||a[k]===null)) delete a[k]; A={...A,...a}; if (!SCREENS.includes(A.tab)) A.tab='home'; if (typeof A.name!=='string') A.name=''; if (!/^data:image\/(jpeg|png|webp);/.test(A.avatar)) A.avatar=''; if (!(A.speed.hook>0&&A.speed.knit>0)) A.speed={hook:15,knit:20}; for (const k of ['fav','own','stash','recent','learned']) if (!Array.isArray(A[k])) A[k]=[]; } const p=A.cur&&get(PK+A.cur); if (valid(p)) S={...S,...p}; }
+{ const a=get(KEY); if (a&&(a.lang==='xx'||Object.hasOwn(LANGS,a.lang))&&Array.isArray(a.ids)&&Array.isArray(a.counters)) { for (const k in A) if (k!=='cur'&&k in a&&(typeof a[k]!==typeof A[k]||Array.isArray(a[k])!==Array.isArray(A[k])||a[k]===null)) delete a[k]; A={...A,...a}; if (!SCREENS.includes(A.tab)) A.tab='home'; if (typeof A.name!=='string') A.name=''; if (!/^data:image\/(jpeg|png|webp);/.test(A.avatar)) A.avatar=''; { const n=A.notify; n.on=n.on===true; if (!Array.isArray(n.times)||n.times.length!==3||!n.times.every(v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v))) n.times=['10:00','15:00','20:00']; delete A.all; } if (!(A.speed.hook>0&&A.speed.knit>0)) A.speed={hook:15,knit:20}; for (const k of ['fav','own','stash','recent','learned']) if (!Array.isArray(A[k])) A[k]=[]; } const p=A.cur&&get(PK+A.cur); if (valid(p)) S={...S,...p}; }
 if (S.photo) loadPhoto(S.photo).then(c=>photo=c).catch(()=>{});
 if (!S.g) S.g=build(); document.querySelectorAll('[data-back]').forEach(b=>{ b.innerHTML=ic('back'); b.onclick=()=>smooth(()=>{ showTab(b.dataset.back); scrollTo(0,0); }); }); document.querySelectorAll('.find').forEach(l=>l.insertAdjacentHTML('beforeend',ic('search')));
 queueMicrotask(()=>{ language(); fit(); texts(); window.CRAFTS.shown?.(A.tab); });
@@ -364,5 +367,5 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
 if ('serviceWorker' in navigator&&location.hostname==='sefalek.github.io') navigator.serviceWorker.register('sw.js').catch(()=>{});
 wake();
 // what extra.js (recipes, album, backup, store app) needs from here
-window.CRAFTS={A:()=>A,S:()=>S,t:()=>t(),li,Mf,G,star,starClick,smooth,openModel,shown0:v=>v===undefined?shown:(shown=v),openProject,fresh,opened,PAT,gallery,valid,rowsOf:p=>CRAFTS[p.craft].read==='c2c'?p.g.w+p.g.h-1:p.g.h,setTool:k=>{ A.tool=k; tools(); },lang:v=>{ A.lang=v; language(); texts(); },loadPhoto,drawThumb,el,twice,save,saveFile,num,get:k=>get(k),KEY,PK,flush,stop:()=>{ clearTimeout(saveT); saveT=0; dead=true; },refresh:()=>{ language(); texts(); look(); },open:showTab,repaint:()=>{ if ($('buy').open) shop(wanted,after); gallery(); }, setOwned:(own,all)=>{ A.own=own; A.all=all; save(); language(); texts(); }};
+window.CRAFTS={A:()=>A,S:()=>S,t:()=>t(),li,Mf,G,star,starClick,smooth,openModel,shown0:v=>v===undefined?shown:(shown=v),openProject,fresh,opened,PAT,gallery,valid,rowsOf:p=>CRAFTS[p.craft].read==='c2c'?p.g.w+p.g.h-1:p.g.h,setTool:k=>{ A.tool=k; tools(); },lang:v=>{ if (v===A.lang) return; const near=v==='tr'||v==='en'; A.lang=v; if (near&&!I18N.on) { language(); texts(); } else { flush(); dead=true; location.reload(); } },pct,loadPhoto,drawThumb,el,twice,save,saveFile,num,get:k=>get(k),KEY,PK,flush,stop:()=>{ clearTimeout(saveT); saveT=0; dead=true; },refresh:()=>{ language(); texts(); look(); },open:showTab,repaint:()=>{ if ($('buy').open) shop(wanted,after); gallery(); }, setOwned:(own,noads)=>{ A.own=own; A.noads=noads; look(); save(); language(); texts(); window.CRAFTS.screen?.(A.tab); },shop,cost};
 }

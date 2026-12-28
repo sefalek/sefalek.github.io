@@ -13,7 +13,7 @@
 [hidden]{display:none!important}
 html{scroll-padding-bottom:140px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(var(--nav) + var(--ad) + 24px)}
-:root[data-app]{--ad:0px}
+:root:is([data-app],[data-noads]){--ad:0px}:root[data-noads] .ad{display:none}
 h1,h2,h3,p{margin:0;text-wrap:pretty}
 h1{font:600 30px/1.12 var(--display);letter-spacing:-.01em;text-wrap:balance}
 h2{font:600 22px/1.2 var(--display)}
@@ -33,7 +33,7 @@ button[aria-pressed=true],button[aria-selected=true],button[aria-checked=true]{b
 label.file{display:grid;place-items:center;text-align:center;position:relative}
 label.file:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 .text{min-width:48px;background:none;box-shadow:none;padding:8px 0;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:5px}
-select,input[type=text],input[type=number],input[type=search]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:var(--r-btn);padding:8px 16px;background:var(--surface);font-size:16px}
+select,input[type=text],input[type=number],input[type=search],input[type=time]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:var(--r-btn);padding:8px 16px;background:var(--surface);font-size:16px}
 input[type=color]{width:64px;height:48px;border:0;padding:0;background:none}
 input[type=range]{width:100%;height:48px;margin:0;accent-color:var(--accent)}
 input[type=checkbox]{accent-color:var(--accent)}
@@ -260,3 +260,6 @@ dialog canvas{width:100%;height:auto;border-radius:var(--r-card)}
 details.card{display:block;padding:4px 16px}details.card[open]{padding-bottom:16px}details.card small{display:block;margin-top:8px}
 .act{grid-template-columns:minmax(0,1fr)}.act:has(.bar1){grid-template-columns:minmax(0,1fr) auto;align-items:center}.act:has(.bar1) .bar1{grid-column:1/-1;grid-row:2}.act:has(.bar1) .line .grow{flex:1}.act .main{padding-inline:12px;font-size:15px;flex-wrap:nowrap}
 .cover .pic img{object-position:50% 25%}
+.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.times input{padding:8px}
+@media(max-width:380px){.times{grid-template-columns:minmax(0,1fr)}}
+[dir=rtl] :is(.ib,.lesson,.menu) svg.i:is(:last-child){transform:scaleX(-1)}[dir=rtl] .lesson .done svg.i{transform:none}[dir=rtl] #view{direction:ltr}[dir=rtl] table{direction:rtl}
