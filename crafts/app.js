@@ -8,7 +8,7 @@ const CRAFTS = {
   loom:{read:'top',mm:[1.3,1.6]}, fuse:{read:'top',mm:[5,5]}, latch:{read:'top',mm:[5,5]}, diamond:{read:'top',mm:[2.5,2.5]} };
 // To add a language: add a table here and an <option> in index.html.
 const T = {
-en: { projectsS:'Projects', tools:'Tools', kind:'Type', levelT:'Level', search:'Search', favs:'★ Favourites', mine:'My patterns', tech:'Technique', all:'All', dict:'Stitches', conv:'Sizes', stash:'My yarn', focus:'Start working (large view)', lefty:'I am left-handed', close:'Close', awake:'The screen stays on.', noawake:'This device does not let the screen stay on.', techs:{hook:'Crochet',knit:'Knitting, flat',round:'Knitting, in the round'},
+en: { projectsS:'Projects', tools:'Tools', kind:'Type', levelT:'Level', search:'Search', favs:'★ Favourites', mine:'My patterns', tech:'Technique', all:'All', dict:'Stitches', conv:'Sizes', stash:'My yarn', focus:'Start working (large view)', lefty:'I am left-handed', close:'Close', settings:'Settings', awake:'Keep the screen on', noawake:'This device does not allow it.', awakeHelp:'Off by default. When on, the screen does not turn off while the app is open. It uses more battery.', big:'Larger text', vib:'Vibrate when I move to the next row', theme:'Colours', themes:{'':'Same as the device',light:'Light',dark:'Dark'}, techs:{hook:'Crochet',knit:'Knitting, flat',round:'Knitting, in the round'},
   found:n=>`${n} found`, none:'Nothing matches. Change the filters.', favAdd:'Add to favourites', buyOne:p=>`Unlock this pattern · ${p}`, buyAll:p=>`Unlock all patterns · ${p}`, buyText:'Test version: nothing is charged and the pattern opens at once. Real payment starts in the store app.', patLevel:'Pattern', locked:p=>`Costs ${p}`,
   place:'Put a pattern on it', placeHelp:(w,h)=>`The picture goes on an area of ${w} × ${h} stitches.`, placeW:'Pattern width (stitches)', placeGo:'Open the chart', placeBig:'This area is too large for a chart. Choose a smaller size or thicker yarn.',
   note:(m,p)=>`This chart is for ${m}, ${p.en}. ${p.r0?`Work ${p.r0} rows as written, then follow the chart from row 1.`:'Follow the chart from the first row.'} Work it in ${p.k?'stockinette':'single crochet'}.`, needles:'Knitting needles', hooks:'Crochet hooks', convHelp:'Old UK sizes can differ by maker. When in doubt, use the mm size.', terms3:['Turkish','US name','UK name'],
@@ -34,7 +34,7 @@ en: { projectsS:'Projects', tools:'Tools', kind:'Type', levelT:'Level', search:'
     latch:(w,h)=>`You need a canvas of ${w} × ${h} holes plus a margin for the hem. One square is one knot.`,
     diamond:(w,h)=>`One square is one 2.5 mm drill. The chart has ${w*h} drills in total. Work a small area at a time so the glue stays clean.` },
   saved:'Image saved.', copied:'Instructions copied.', fail:'That did not work. Please try again.', badPhoto:'This file could not be opened as a photo.', full:'This device has no room left to save. Delete an old project.' },
-tr: { projectsS:'Projeler', tools:'Araçlar', kind:'Tür', levelT:'Zorluk', search:'Ara', favs:'★ Favoriler', mine:'Açık desenlerim', tech:'Teknik', all:'Hepsi', dict:'Teknikler', conv:'Numara', stash:'İplerim', focus:'Örmeye başla (büyük ekran)', lefty:'Solağım', close:'Kapat', awake:'Ekran açık kalacak.', noawake:'Bu cihaz ekranı açık tutmaya izin vermiyor.', techs:{hook:'Tığ',knit:'Düz şiş',round:'Daire şiş'},
+tr: { projectsS:'Projeler', tools:'Araçlar', kind:'Tür', levelT:'Zorluk', search:'Ara', favs:'★ Favoriler', mine:'Açık desenlerim', tech:'Teknik', all:'Hepsi', dict:'Teknikler', conv:'Numara', stash:'İplerim', focus:'Örmeye başla (büyük ekran)', lefty:'Solağım', close:'Kapat', settings:'Ayarlar', awake:'Ekran açık kalsın', noawake:'Bu cihaz buna izin vermiyor.', awakeHelp:'Normalde kapalıdır. Açarsanız uygulama açıkken ekran kararmaz. Pil daha çabuk biter.', big:'Yazılar büyük olsun', vib:'Sonraki sıraya geçince titresin', theme:'Renkler', themes:{'':'Cihazla aynı',light:'Açık',dark:'Koyu'}, techs:{hook:'Tığ',knit:'Düz şiş',round:'Daire şiş'},
   found:n=>`${n} sonuç`, none:'Uyan bir şey yok. Süzgeçleri değiştirin.', favAdd:'Favorilere ekle', buyOne:p=>`Bu deseni aç · ${p}`, buyAll:p=>`Tüm desenleri aç · ${p}`, buyText:'Deneme sürümü: ücret alınmaz, desen hemen açılır. Gerçek ödeme mağaza uygulamasında başlayacak.', patLevel:'Desen', locked:p=>`Ücreti ${p}`,
   place:'Üzerine desen koy', placeHelp:(w,h)=>`Resim ${w} × ${h} ilmeklik alana yerleşir.`, placeW:'Desen genişliği (ilmek)', placeGo:'Şemayı aç', placeBig:'Bu alan şema için çok büyük. Daha küçük beden veya daha kalın ip seçin.',
   note:(m,p)=>`Bu şema şunun için: ${m}, ${p.tr}. ${p.r0?`Tarifteki gibi ${p.r0} sıra örün, sonra şemayı 1. sıradan izleyin.`:'Şemayı ilk sıradan izleyin.'} ${p.k?'Düz örgüyle':'Sık iğneyle'} örülür.`, needles:'Şişler', hooks:'Tığlar', convHelp:'Eski İngiliz numaraları üreticiye göre değişebilir. Emin değilseniz mm ölçüsünü kullanın.', terms3:['Türkçe','ABD adı','İngiltere adı'],
@@ -64,7 +64,7 @@ tr: { projectsS:'Projeler', tools:'Araçlar', kind:'Tür', levelT:'Zorluk', sear
 const KEY='crafts-v1', PK='crafts-p-';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fresh=(craft='filet')=>({id:uid(),name:'',craft,src:'motif',motif:'heart',text:'LOVE',w:41,border:true,thr:50,inv:false,n:6,mm:{},row:0,sel:1,photo:null,g:null});
-let A={fav:[],own:[],all:false,left:false,tool:'count',stash:[],models:{},lang:(navigator.language||'en').startsWith('tr')?'tr':'en',tab:'gallery',cur:null,ids:[],counters:[{n:'',v:0}]}, S=fresh();
+let A={fav:[],own:[],all:false,left:false,awake:false,big:false,vib:false,theme:'',tool:'count',stash:[],models:{},lang:(navigator.language||'en').startsWith('tr')?'tr':'en',tab:'gallery',cur:null,ids:[],counters:[{n:'',v:0}]}, S=fresh();
 let photo=null, zoom=10, fitted=true, past=[], future=[];
 const t=()=>T[A.lang], C=()=>CRAFTS[S.craft], mm=()=>S.mm[S.craft]||C().mm, ratio=()=>mm()[1]/mm()[0], two=()=>S.craft==='filet';
 const LET=i=>String.fromCharCode(65+i);
@@ -270,7 +270,7 @@ function controls() {
   for (const k of ['motif','text','photo']) $('p-'+k).hidden=k!==S.src;
   $('f-thr').hidden=$('f-inv').hidden=!two(); $('f-col').hidden=$('palbox').hidden=two();
   for (const k of ['gallery','models','chart','tools','projects']) $('t-'+k).hidden=k!==A.tab; $('crafts').hidden=A.tab!=='chart';
-  const v={name:S.name,txt:S.text,w:S.w,thr:S.thr,col:S.n,gr:S.gr||'',mw:mm()[0],mh:mm()[1]}; for (const k in v) if (document.activeElement!==$(k)) $(k).value=v[k]; $('motif').value=S.motif; $('gcraft').value=A.pick||S.craft; $('inv').checked=S.inv; $('brd').checked=S.border; $('left').checked=A.left;
+  const v={name:S.name,txt:S.text,w:S.w,thr:S.thr,col:S.n,gr:S.gr||'',mw:mm()[0],mh:mm()[1]}; for (const k in v) if (document.activeElement!==$(k)) $(k).value=v[k]; $('motif').value=S.motif; $('gcraft').value=A.pick||S.craft; $('inv').checked=S.inv; $('brd').checked=S.border;
 }
 function language() {
   document.documentElement.lang=A.lang; document.title=t().title; $('lang').value=A.lang;
@@ -302,11 +302,17 @@ function showTab(k) { A.tab=k; controls(); if (k==='projects') { flush(); projec
 
 /* ---------- tools: stitches, sizes, yarn ---------- */
 function tools() {
-  const L=li(); if (!['count','dict','conv','stash'].includes(A.tool)) A.tool='count'; for (const k of ['count','dict','conv','stash']) $('o-'+k).hidden=k!==A.tool; document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tool===A.tool));
+  const L=li(); if (!['count','dict','conv','stash','set'].includes(A.tool)) A.tool='count'; for (const k of ['count','dict','conv','stash','set']) $('o-'+k).hidden=k!==A.tool; document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tool===A.tool));
   $('o-dict').replaceChildren(...Object.keys(DICTG).flatMap(g=>[el('h2',{textContent:DICTG[g][L]}),...DICT.filter(d=>d[0]===g).map(d=>el('div',{className:'dict',innerHTML:`<svg viewBox="0 0 40 40" aria-hidden="true">${SYM[d[1]]}</svg>`},el('div',{},el('h3',{textContent:d[2+L]}),el('ol',{},...d[4+L].map(x=>el('li',{textContent:x}))))))]));
   const table=(head,rows)=>el('table',{},el('thead',{},el('tr',{},...head.map(x=>el('th',{textContent:x})))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(x=>el('td',{textContent:x===''?'–':typeof x==='number'?num(x,2):x}))))));
-  $('o-conv').replaceChildren(el('h2',{textContent:t().needles}),table(['mm','US','UK'],NEEDLES),el('h2',{textContent:t().hooks}),table(['mm','US','UK'],HOOKS),el('small',{textContent:t().convHelp}),table(t().terms3,TERMS)); yarns();
+  $('o-conv').replaceChildren(el('h2',{textContent:t().needles}),table(['mm','US','UK'],NEEDLES),el('h2',{textContent:t().hooks}),table(['mm','US','UK'],HOOKS),el('small',{textContent:t().convHelp}),table(t().terms3,TERMS)); yarns(); settings();
 }
+function settings() {
+  const box=(k,id,run,help)=>{ const i=el('input',{type:'checkbox',id,checked:A[k]}); i.onchange=()=>{ A[k]=i.checked; run&&run(); save(); }; return el('div',{},el('label',{className:'check'},i,el('span',{textContent:t()[id==='left'?'lefty':k]})),...(help?[el('small',{textContent:help})]:[])); };
+  const th=el('select',{id:'theme'}); th.append(...Object.entries(t().themes).map(([v,x])=>el('option',{value:v,textContent:x}))); th.value=A.theme; th.onchange=()=>{ A.theme=th.value; look(); save(); };
+  $('o-set').replaceChildren(box('awake','setawake',wake,t().awakeHelp),box('left','left',()=>{ redraw(); texts(); }),box('big','big',look),...(navigator.vibrate?[box('vib','vib')]:[]),el('label',{className:'f'},el('span',{textContent:t().theme}),th)); look();
+}
+const look=()=>{ const r=document.documentElement; A.theme?r.dataset.theme=A.theme:delete r.dataset.theme; A.big?r.dataset.big=1:delete r.dataset.big; $('fwake').setAttribute('aria-pressed',A.awake); };
 function yarns() {
   const L=A.lang==='tr'?'tr':'en', out=A.stash.map((y,i)=>{ const f=(k,label,type)=>{ const n=el('input',{type,id:`y${i}${k}`,value:y[k]||''}); if (type==='number') { n.inputMode='decimal'; n.min=0; n.step='any'; } n.oninput=()=>{ y[k]=type==='number'?Math.max(0,+n.value||0):n.value; save(); list(); }; return el('label',{className:'f'},el('span',{textContent:label}),n); }, res=el('div',{className:'stack'});
     const list=()=>{ if (!(y.g>0&&y.s>0)) return res.replaceChildren(el('small',{textContent:t().stHelp})); const fits=MODELS.flatMap(m=>{ for (let z=m.sizes.length-1;z>=0;z--) { const o=m.make(m.sizes[z],m.S,m.R), need=(o.cm2||area(m,m.sizes[z],o.size))*y.s/100*1.1; if (need<=y.g) return [[m,z,need]]; } return []; }).sort((a,b)=>b[2]-a[2]);
@@ -316,12 +322,13 @@ function yarns() {
 }
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{ A.tool=b.dataset.tool; tools(); save(); });
 /* ---------- working view: one row at a time, screen stays on ---------- */
-let lock=null; const wake=async()=>{ try { lock=await navigator.wakeLock.request('screen'); $('awake').textContent=t().awake; } catch { $('awake').textContent=t().noawake; } };
+// only when the user has switched it on; the system drops the lock whenever the app is hidden, so it is asked for again
+let lock=null; async function wake() { $('awake').textContent=''; $('fwake').setAttribute('aria-pressed',A.awake); const old=lock; lock=null; old?.release().catch(()=>{}); if (!A.awake||document.hidden) return; try { const l=await navigator.wakeLock.request('screen'); if (!A.awake||lock) l.release(); else lock=l; } catch { $('awake').textContent=t().noawake; } }
+$('fwake').onclick=()=>{ A.awake=!A.awake; wake(); settings(); save(); };
 function focusDraw() { if ($('focusv').hidden) return; $('fno').textContent=`${t().row(S.row+1,rowCount())} ${arrow(S.row)}`; $('ftx').replaceChildren(...runs(S.row).map(q=>two()?el('span',{textContent:word(q)}):el('span',{},q[1]+' ',chip(q[0])))); $('fprev').disabled=!S.row; $('fnext').disabled=S.row===rowCount()-1; }
-$('focus').onclick=()=>{ $('focusv').hidden=false; focusDraw(); wake(); $('fnext').focus(); }; const unfocus=()=>{ $('focusv').hidden=true; lock?.release().catch(()=>{}); lock=null; };
-$('fclose').onclick=unfocus; $('fnext').onclick=()=>goRow(S.row+1); $('fprev').onclick=()=>goRow(S.row-1); addEventListener('keydown',e=>{ if (e.key==='Escape'&&!$('focusv').hidden) unfocus(); });
-document.addEventListener('visibilitychange',()=>{ if (!document.hidden&&!$('focusv').hidden) wake(); });
-$('left').onchange=e=>{ A.left=e.target.checked; redraw(); texts(); };
+$('focus').onclick=()=>{ $('focusv').hidden=false; focusDraw(); $('fnext').focus(); }; const unfocus=()=>{ $('focusv').hidden=true; };
+$('fclose').onclick=unfocus; $('fnext').onclick=()=>{ if (A.vib) navigator.vibrate?.(40); goRow(S.row+1); }; $('fprev').onclick=()=>goRow(S.row-1); addEventListener('keydown',e=>{ if (e.key==='Escape'&&!$('focusv').hidden) unfocus(); });
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) wake(); });
 
 /* ---------- controls ---------- */
 $('lang').onchange=e=>{ A.lang=e.target.value; language(); texts(); };
@@ -384,4 +391,5 @@ const ro=new ResizeObserver(()=>{ if (fitted) fit(); }); ro.observe(view);
 const mo=new MutationObserver(redraw); mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
 if ('serviceWorker' in navigator&&location.hostname==='sefalek.github.io') navigator.serviceWorker.register('sw.js').catch(()=>{});
+wake();
 }

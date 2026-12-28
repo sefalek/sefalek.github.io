@@ -72,7 +72,8 @@ header select{width:auto;border:0}
 .stack{display:grid;gap:16px}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 input[type=search]{width:100%;min-height:48px;border:2px solid var(--mute);border-radius:10px;padding:8px 12px;background:var(--bg);font:inherit}
-.tabs.four{grid-template-columns:repeat(4,minmax(0,1fr))}.four button{padding:8px 2px;font-size:15px}
+.tabs.four{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}.four button{padding:8px 2px;font-size:15px}
+:root[data-big] body{font-size:19px}:root[data-big] :is(#rowtx,.steps li,small,.note,.tile,#sum){font-size:20px}:root[data-big] #rowno{font-size:24px}:root[data-big] #ftx{font-size:34px}:root[data-big] #rowtx{max-height:130px}
 .cell{position:relative;display:grid}
 .cell .star{position:absolute;top:0;inset-inline-end:0;width:48px;height:48px;padding:0;background:none;font-size:24px;color:#fff;-webkit-text-stroke:1.5px #2b0d18;text-shadow:0 1px 3px #000}
 .cell .star[aria-pressed=true]{color:var(--gold);background:none}
@@ -131,7 +132,6 @@ li button[aria-current=true]{background:var(--gold);color:#2b0d18}
 </section>
 <section id="panel">
 <p id="pnote" class="ok"></p><button id="focus" class="main" data-t="focus"></button>
-<label class="check"><input id="left" type="checkbox"><span data-t="lefty"></span></label>
 <label class="f"><span data-t="name"></span><input id="name" type="text" maxlength="60"></label>
 <div class="tabs" role="tablist"><button role="tab" data-src="motif" data-t="motif"></button><button role="tab" data-src="text" data-t="text"></button><button role="tab" data-src="photo" data-t="photo"></button></div>
 <div id="p-motif" class="pair"><label class="f"><span data-t="motif"></span><select id="motif"></select></label><button id="more" data-t="seeAll"></button></div>
@@ -161,11 +161,11 @@ li button[aria-current=true]{background:var(--gold);color:#2b0d18}
 <div class="line"><button id="gfav" aria-pressed="false" data-t="favs"></button><button id="gfree" aria-pressed="false" data-t="mine"></button><button id="buyall"></button><span id="gcount"></span></div>
 <div class="grid" id="gal"></div></section>
 <section id="t-models" class="page wide" hidden><div id="mfil" style="display:grid;gap:12px"><div class="filters"><label class="f"><span data-t="kind"></span><select id="mgroup"></select></label><label class="f"><span data-t="tech"></span><select id="mtech"></select></label><label class="f"><span data-t="levelT"></span><select id="mlevel"></select></label><label class="f"><span data-t="search"></span><input id="mq" type="search"></label></div><div class="line"><button id="mfav" aria-pressed="false" data-t="favs"></button><span id="mcount"></span></div></div><div class="grid" id="mgal"></div><div id="model" hidden style="display:grid;gap:16px;max-width:760px"></div></section>
-<section id="t-tools" class="page" hidden><div class="tabs four" role="tablist"><button role="tab" data-tool="count" data-t="counter"></button><button role="tab" data-tool="dict" data-t="dict"></button><button role="tab" data-tool="conv" data-t="conv"></button><button role="tab" data-tool="stash" data-t="stash"></button></div>
+<section id="t-tools" class="page" hidden><div class="tabs four" role="tablist"><button role="tab" data-tool="count" data-t="counter"></button><button role="tab" data-tool="dict" data-t="dict"></button><button role="tab" data-tool="conv" data-t="conv"></button><button role="tab" data-tool="stash" data-t="stash"></button><button role="tab" data-tool="set" data-t="settings"></button></div>
 <div id="o-count" class="stack"><div id="counters" class="stack"></div><button id="addc" class="main" data-t="addCounter"></button></div>
-<div id="o-dict" class="stack" hidden></div><div id="o-conv" class="stack" hidden></div><div id="o-stash" class="stack" hidden></div></section>
+<div id="o-dict" class="stack" hidden></div><div id="o-conv" class="stack" hidden></div><div id="o-stash" class="stack" hidden></div><div id="o-set" class="stack" hidden></div></section>
 <section id="t-projects" class="page" hidden><button id="newp" class="main" data-t="newProject"></button><div id="plist" style="display:grid;gap:12px"></div><small data-t="local"></small></section>
-<div id="focusv" hidden><div class="line"><button id="fclose" data-t="close"></button><span id="awake"></span></div><p id="fno"></p><div id="ftx"></div><button id="fnext" data-t="nextRow"></button><button id="fprev" data-t="prevRow"></button></div>
+<div id="focusv" hidden><div class="line"><button id="fclose" data-t="close"></button><button id="fwake" data-t="awake"></button><span id="awake" role="status"></span></div><p id="fno"></p><div id="ftx"></div><button id="fnext" data-t="nextRow"></button><button id="fprev" data-t="prevRow"></button></div>
 <dialog id="buy"><div class="stack"><canvas id="bcv" width="328" height="328"></canvas><h2 id="bname"></h2><p id="btext"></p><button id="bone" class="main"></button><button id="ball"></button><button id="bno" data-t="close"></button></div></dialog>
 <div class="ad" id="adBottom" data-t="ad"></div>
 <script src="patterns.js"></script>
