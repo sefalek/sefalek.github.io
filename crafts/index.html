@@ -69,6 +69,25 @@ header select{width:auto;border:0}
 .steps input:checked+label{opacity:.55;text-decoration:line-through}
 .head{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
 .head svg{width:100%;border-radius:10px;background:var(--cloth)}
+.stack{display:grid;gap:16px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+input[type=search]{width:100%;min-height:48px;border:2px solid var(--mute);border-radius:10px;padding:8px 12px;background:var(--bg);font:inherit}
+.tabs.four{grid-template-columns:repeat(4,minmax(0,1fr))}.four button{padding:8px 2px;font-size:15px}
+.cell{position:relative;display:grid}
+.cell .star{position:absolute;top:0;inset-inline-end:0;width:48px;height:48px;padding:0;background:none;font-size:24px;color:#fff;-webkit-text-stroke:1.5px #2b0d18;text-shadow:0 1px 3px #000}
+.cell .star[aria-pressed=true]{color:var(--gold);background:none}
+.tag{position:absolute;top:14px;inset-inline-start:14px;background:#2b0d18;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700;pointer-events:none}
+.tile svg{color:#fff}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,400px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(20 5 12/.6)}
+dialog canvas{width:100%;height:auto;border-radius:10px}dialog p,dialog h2{margin:0}
+#focusv{position:fixed;inset:0;z-index:9;background:var(--cloth);color:#fff;padding:16px;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:14px}
+#focusv button{background:rgb(255 255 255/.16);color:#fff}#fnext{min-height:30vh;font-size:30px;background:#fff!important;color:#5f112c!important}
+#fno{font-size:34px;font-weight:800;margin:0}#ftx{font-size:26px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-content:start}
+.dict{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;border-bottom:1px solid var(--soft);padding:12px 0}
+.dict svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:2.4;background:var(--soft);border-radius:10px}
+.dict h3{margin:0;font-size:17px}.dict ol{border:0;list-style:decimal;padding-inline-start:20px}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--soft);font-variant-numeric:tabular-nums}
 .ok{font-weight:700;margin:0}
 #work li{padding:8px 0;border-bottom:1px solid var(--soft)}
 .guide{padding:14px 16px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -102,7 +121,7 @@ li button[aria-current=true]{background:var(--gold);color:#2b0d18}
 <body>
 <div class="ad" id="adTop" data-t="ad"></div>
 <header><h1 data-t="title"></h1><select id="lang" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option></select></header>
-<nav role="tablist"><button role="tab" data-tab="gallery" data-t="gallery"></button><button role="tab" data-tab="models" data-t="models"></button><button role="tab" data-tab="chart" data-t="chart"></button><button role="tab" data-tab="count" data-t="counter"></button><button role="tab" data-tab="projects" data-t="projects"></button></nav>
+<nav role="tablist"><button role="tab" data-tab="gallery" data-t="gallery"></button><button role="tab" data-tab="models" data-t="models"></button><button role="tab" data-tab="chart" data-t="chart"></button><button role="tab" data-tab="projects" data-t="projectsS"></button><button role="tab" data-tab="tools" data-t="tools"></button></nav>
 <div class="crafts" id="crafts"></div>
 <main id="t-chart">
 <section id="stage">
@@ -111,6 +130,8 @@ li button[aria-current=true]{background:var(--gold);color:#2b0d18}
 <div class="guide"><button id="prev" data-a="prevRow">←</button><div aria-live="polite"><p id="rowno"></p><div id="rowtx"></div></div><button id="next" data-a="nextRow">→</button></div>
 </section>
 <section id="panel">
+<p id="pnote" class="ok"></p><button id="focus" class="main" data-t="focus"></button>
+<label class="check"><input id="left" type="checkbox"><span data-t="lefty"></span></label>
 <label class="f"><span data-t="name"></span><input id="name" type="text" maxlength="60"></label>
 <div class="tabs" role="tablist"><button role="tab" data-src="motif" data-t="motif"></button><button role="tab" data-src="text" data-t="text"></button><button role="tab" data-src="photo" data-t="photo"></button></div>
 <div id="p-motif" class="pair"><label class="f"><span data-t="motif"></span><select id="motif"></select></label><button id="more" data-t="seeAll"></button></div>
@@ -135,13 +156,23 @@ li button[aria-current=true]{background:var(--gold);color:#2b0d18}
 <details id="rows"><summary data-t="rows"></summary><p class="note" data-t="rowsHelp"></p><ol id="list"></ol></details>
 </section>
 </main>
-<section id="t-gallery" class="page wide" hidden><label class="f"><span data-t="craft"></span><select id="gcraft"></select></label><small data-t="galHelp"></small><div class="grid" id="gal"></div></section>
-<section id="t-models" class="page wide" hidden><div class="grid" id="mgal"></div><div id="model" hidden style="display:grid;gap:16px;max-width:760px"></div></section>
-<section id="t-count" class="page" hidden><div id="counters" style="display:grid;gap:16px"></div><button id="addc" class="main" data-t="addCounter"></button></section>
+<section id="t-gallery" class="page wide" hidden>
+<div class="filters"><label class="f"><span data-t="craft"></span><select id="gcraft"></select></label><label class="f"><span data-t="kind"></span><select id="ggroup"></select></label><label class="f"><span data-t="levelT"></span><select id="glevel"></select></label><label class="f"><span data-t="search"></span><input id="gq" type="search"></label></div>
+<div class="line"><button id="gfav" aria-pressed="false" data-t="favs"></button><button id="gfree" aria-pressed="false" data-t="mine"></button><button id="buyall"></button><span id="gcount"></span></div>
+<div class="grid" id="gal"></div></section>
+<section id="t-models" class="page wide" hidden><div id="mfil" style="display:grid;gap:12px"><div class="filters"><label class="f"><span data-t="kind"></span><select id="mgroup"></select></label><label class="f"><span data-t="tech"></span><select id="mtech"></select></label><label class="f"><span data-t="levelT"></span><select id="mlevel"></select></label><label class="f"><span data-t="search"></span><input id="mq" type="search"></label></div><div class="line"><button id="mfav" aria-pressed="false" data-t="favs"></button><span id="mcount"></span></div></div><div class="grid" id="mgal"></div><div id="model" hidden style="display:grid;gap:16px;max-width:760px"></div></section>
+<section id="t-tools" class="page" hidden><div class="tabs four" role="tablist"><button role="tab" data-tool="count" data-t="counter"></button><button role="tab" data-tool="dict" data-t="dict"></button><button role="tab" data-tool="conv" data-t="conv"></button><button role="tab" data-tool="stash" data-t="stash"></button></div>
+<div id="o-count" class="stack"><div id="counters" class="stack"></div><button id="addc" class="main" data-t="addCounter"></button></div>
+<div id="o-dict" class="stack" hidden></div><div id="o-conv" class="stack" hidden></div><div id="o-stash" class="stack" hidden></div></section>
 <section id="t-projects" class="page" hidden><button id="newp" class="main" data-t="newProject"></button><div id="plist" style="display:grid;gap:12px"></div><small data-t="local"></small></section>
+<div id="focusv" hidden><div class="line"><button id="fclose" data-t="close"></button><span id="awake"></span></div><p id="fno"></p><div id="ftx"></div><button id="fnext" data-t="nextRow"></button><button id="fprev" data-t="prevRow"></button></div>
+<dialog id="buy"><div class="stack"><canvas id="bcv" width="328" height="328"></canvas><h2 id="bname"></h2><p id="btext"></p><button id="bone" class="main"></button><button id="ball"></button><button id="bno" data-t="close"></button></div></dialog>
 <div class="ad" id="adBottom" data-t="ad"></div>
 <script src="patterns.js"></script>
+<script src="patterns-gen.js"></script>
 <script src="models.js"></script>
+<script src="models-more.js"></script>
+<script src="guide.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

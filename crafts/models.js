@@ -90,4 +90,4 @@ fuse:{kit:['5 mm ütü boncuğu, plaka, ütü kâğıdı, ütü','5 mm fuse bead
 latch:{kit:['Kilim kanvası, kısa kesilmiş ip, mandallı tığ','Rug canvas, pre-cut yarn, a latch hook'],steps:[['İpi tığa sarın, kanvas çubuğunun altından geçirip iki ucu mandala takın ve çekin.','Fold the yarn round the hook, pass it under a canvas bar, lay both ends in the latch and pull through.'],['Hep aynı yönde çalışın ki tüyler aynı yana yatsın.','Always work in the same direction so the pile lies one way.'],['Kenar payını arkaya katlayıp dikin.','Fold the margin to the back and sew it down.']]},
 diamond:{kit:['Yapışkanlı tuval, 2,5 mm kare taş, kalem ve mum','Adhesive canvas, 2.5 mm square drills, a pen and wax'],steps:[['Koruyucu kâğıdı azar azar açın.','Peel back the cover a little at a time.'],['Bitince üstünden merdaneyle geçin.','Press with a roller when finished.']]}
 };
-if (typeof module!=='undefined') module.exports={MODELS,MGROUPS,GUIDE,KIT,area};
+if (typeof module!=='undefined') module.exports={MODELS,MGROUPS,GUIDE,KIT,area,H:{near,even,st,say,off,cut,crochetFlat,disc,oval,sz,MODELS,MGROUPS}};
