@@ -34,13 +34,13 @@ const inPage=({lang,crafts,from,to,left,widths})=>{ // runs inside the app
   return {charts,squares,bad};
 };
 if (require.main===module) srv.listen(0,async()=>{ const b=await chromium.launch(), all=['filet','tapestry','c2c','knit','cross','loom','fuse','latch','diamond'];
-  const jobs=[]; const N=1000, step=125; for (let i=0;i<N;i+=step) all.forEach((k,n)=>jobs.push({lang:(n+i/step)%2?'tr':'en',crafts:[k],from:i,to:i+step})); // every pattern in every craft
-  for (const lang of ['tr','en']) for (const k of ['filet','tapestry','c2c','knit']) { jobs.push({lang,crafts:[k],from:0,to:1000,left:true,only:12}); jobs.push({lang,crafts:[k],from:0,to:40,widths:[60,13]}); }
+  const jobs=[]; const N=require('./patterns.js').PATTERNS.length+836, step=130; for (let i=0;i<N;i+=step) all.forEach((k,n)=>jobs.push({lang:(n+i/step)%2?'tr':'en',crafts:[k],from:i,to:i+step})); // every pattern in every craft
+  for (const lang of ['tr','en']) for (const k of ['filet','tapestry','c2c','knit']) { jobs.push({lang,crafts:[k],from:0,to:N,left:true,only:12}); jobs.push({lang,crafts:[k],from:0,to:40,widths:[60,13]}); }
   const res=[], names=new Set(); const worker=async()=>{ const p=await (await b.newContext()).newPage(); p.on('pageerror',e=>{ console.log('page error',e.message); process.exitCode=1; }); await p.addInitScript(()=>{ if (!localStorage['crafts-v1']) localStorage['crafts-v1']=JSON.stringify({lang:'en',ids:[],counters:[],all:true}); }); await p.goto('http://localhost:'+srv.address().port); let j; while ((j=jobs.shift())) { if (j.only) j.to=j.from+j.only*5; res.push(await p.evaluate(inPage,j)); } 
     return p; };
   const pages=await Promise.all(Array.from({length:Math.max(4,Math.min(8,require('os').cpus().length*2))},worker));
   // the library itself: names, numbers and no two alike, in colour or in filet
-  const lib=await pages[0].evaluate(()=>{ const bad=[], uniq=(what,l)=>{ const m=new Map(); l.forEach(([k,v])=>{ if (m.has(v)) bad.push(`${what}: ${m.get(v)} = ${k}`); m.set(v,k); }); }, low=s=>s.toLowerCase(); if (PATTERNS.length!==1000) bad.push('patterns '+PATTERNS.length); if (FREE.length!==20||FREE.some(k=>!PATTERNS.some(e=>e[0]===k))) bad.push('free list');
+  const lib=await pages[0].evaluate(()=>{ const bad=[], uniq=(what,l)=>{ const m=new Map(); l.forEach(([k,v])=>{ if (m.has(v)) bad.push(`${what}: ${m.get(v)} = ${k}`); m.set(v,k); }); }, low=s=>s.toLowerCase(); if (PATTERNS.length!==1040) bad.push('patterns '+PATTERNS.length); if (FREE.length!==20||FREE.some(k=>!PATTERNS.some(e=>e[0]===k))) bad.push('free list');
     uniq('id',PATTERNS.map(e=>[e[0],e[0]])); uniq('tr name',PATTERNS.map(e=>[e[0],low(e[1])])); uniq('en name',PATTERNS.map(e=>[e[0],low(e[2])]));
     for (const w of [41,33]) { const g=PATTERNS.map(e=>[e[0],motif(e[0],w,w)]); uniq('same picture '+w,g.map(([k,q])=>[k,q.c.map(v=>q.p[v]).join()])); uniq('same filet '+w,g.map(([k,q])=>[k,q.o.join()])); for (const [k,q] of g) { const f=q.o.filter(v=>!v).length/w/w; if (f<.05||f>.93) bad.push(`${k} filet ${Math.round(f*100)}% filled at ${w}`); } }
     return bad; });
