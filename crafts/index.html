@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Craft chart studio</title>
+<meta name="claude:search" content="A chart maker for crochet, knitting, cross stitch, beads and other grid crafts. Turn a photo, a word or a motif into a chart, edit it by finger, and follow it row by row with a stitch counter and saved projects. Bright yarn colours on a raspberry cloth. Also: crochet pattern generator, cross stitch maker, bead pattern maker, el işi şeması.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7d1a3c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0a12);--ink:light-dark(#2b0d18,#fbeef2);--soft:light-dark(#f7e6ec,#34131f);--cloth:light-dark(#7d1a3c,#5a1029);--deep:light-dark(#5f112c,#3f0a1c);--gold:#ffc857;--mute:light-dark(#74505d,#d3aebb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"Nunito Sans","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+button,select,input,label.file{font:inherit;color:inherit}
+button,label.file{min-height:44px;border:0;border-radius:10px;padding:8px 14px;background:var(--soft);font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--cloth);color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--deep);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px}
+h1{font-size:21px;line-height:1.15;margin:0;flex:1}
+header select{background:var(--cloth);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 10px}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#stage{background:var(--cloth);color:#fff}
+#view{overflow:auto;height:46vh;min-height:260px;display:flex;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#view.draw{touch-action:none}
+#view canvas{display:block;margin:auto;flex:none}
+#view.draw canvas{cursor:crosshair}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;background:var(--deep)}
+#stage button{background:rgb(255 255 255/.16);color:#fff}
+#stage button[aria-pressed=true]{background:#fff;color:#5f112c}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--deep);padding:0 8px 10px;gap:5px}
+nav button{padding:6px 2px;font-size:14px}
+nav button,.crafts button{background:rgb(255 255 255/.14);color:#fff}
+nav button[aria-selected=true],.crafts button[aria-pressed=true]{background:#fff;color:#5f112c}
+.crafts{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:var(--cloth)}
+.crafts button{flex:none}
+.page{padding:20px 16px 48px;display:grid;gap:16px;max-width:760px}
+.card{background:var(--soft);border-radius:14px;padding:14px;display:grid;gap:10px}
+.card .n{font-size:64px;font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.card .plus{min-height:88px;font-size:34px;background:var(--cloth);color:#fff}
+.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.line .grow{flex:1 1 140px}
+.card button:not(.plus),.main{background:var(--bg)}
+.main{background:var(--cloth)!important;color:#fff}
+#pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+#pal button{display:flex;align-items:center;gap:8px;padding:6px 8px;font-weight:400;font-size:14px}
+#pal button[aria-pressed=true]{outline:3px solid var(--cloth);background:var(--bg);color:var(--ink)}
+.chip{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:7px;font-weight:800;font-size:14px;border:1px solid rgb(128 128 128/.6)}
+#rowtx{display:flex;flex-wrap:wrap;gap:4px 10px;max-height:92px;overflow:auto}
+#rowtx span.r{white-space:nowrap}
+input[type=color]{width:64px;height:44px;border:0;padding:0;background:none}
+summary{min-height:44px;font-weight:800;font-size:19px;cursor:pointer;padding-top:8px}
+.ad{height:50px;width:min(100%,320px);margin:0 auto;display:grid;place-items:center;background:#e9e3e5;color:#5b4a51;font-size:13px}
+body{padding-bottom:66px}
+#adBottom{position:fixed;inset:auto 0 0;z-index:5;width:100%;box-shadow:0 -8px 0 var(--bg)}
+select{min-height:48px;border:2px solid var(--mute);border-radius:10px;padding:8px 10px;background:var(--bg);width:100%}
+header select{width:auto;border:0}
+.wide{max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.grid h2{grid-column:1/-1}
+.tile{display:grid;gap:6px;padding:8px;text-align:center;align-content:start;font-size:15px}
+.tile canvas,.tile svg{width:100%;height:auto;border-radius:6px;background:var(--cloth)}
+.tile small{font-weight:400}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--soft)}
+.steps input{width:24px;height:24px;margin-top:2px;accent-color:#7d1a3c}
+.steps input:checked+label{opacity:.55;text-decoration:line-through}
+.head{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.head svg{width:100%;border-radius:10px;background:var(--cloth)}
+.ok{font-weight:700;margin:0}
+#work li{padding:8px 0;border-bottom:1px solid var(--soft)}
+.guide{padding:14px 16px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.guide p{margin:0}
+#rowno{font-weight:800;font-size:19px}
+#rowtx{font-size:17px}
+#panel{padding:18px 16px 40px;display:grid;gap:18px;align-content:start}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label.f{display:grid;gap:4px;font-weight:700}
+label.f span{display:flex;justify-content:space-between;gap:8px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:light-dark(#7d1a3c,#ff9dbc)}
+input[type=text],input[type=number]{width:100%;min-height:48px;border:2px solid var(--mute);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:17px}
+label.file{display:grid;place-items:center;min-height:64px;background:var(--cloth);color:#fff;text-align:center}
+label.file:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;opacity:0;width:1px;height:1px}
+.motifs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}
+.check input{width:22px;height:22px;accent-color:#7d1a3c}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+small,.note{color:var(--mute);font-size:14px;margin:0}
+#sum{margin:0;font-size:17px}
+h2{font-size:19px;margin:6px 0 0}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--soft)}
+li button{width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--soft);font-weight:400;padding:10px 4px}
+li button b{margin-inline-end:8px}
+li button[aria-current=true]{background:var(--gold);color:#2b0d18}
+#msg{min-height:1.5em;margin:0;font-weight:700}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)}#stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column}#view{flex:1;height:auto}#panel{padding:24px 28px 48px}}
+</style>
+</head>
+<body>
+<div class="ad" id="adTop" data-t="ad"></div>
+<header><h1 data-t="title"></h1><select id="lang" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option></select></header>
+<nav role="tablist"><button role="tab" data-tab="gallery" data-t="gallery"></button><button role="tab" data-tab="models" data-t="models"></button><button role="tab" data-tab="chart" data-t="chart"></button><button role="tab" data-tab="count" data-t="counter"></button><button role="tab" data-tab="projects" data-t="projects"></button></nav>
+<div class="crafts" id="crafts"></div>
+<main id="t-chart">
+<section id="stage">
+<div class="bar"><button id="draw" aria-pressed="false" data-t="draw"></button><button id="out" data-a="zoomOut">−</button><button id="in" data-a="zoomIn">+</button><button id="fit" data-t="fit"></button><button id="undo" data-a="undo">↶</button><button id="redo" data-a="redo">↷</button></div>
+<div id="view" tabindex="0" data-a="chart"><canvas id="cv"></canvas></div>
+<div class="guide"><button id="prev" data-a="prevRow">←</button><div aria-live="polite"><p id="rowno"></p><div id="rowtx"></div></div><button id="next" data-a="nextRow">→</button></div>
+</section>
+<section id="panel">
+<label class="f"><span data-t="name"></span><input id="name" type="text" maxlength="60"></label>
+<div class="tabs" role="tablist"><button role="tab" data-src="motif" data-t="motif"></button><button role="tab" data-src="text" data-t="text"></button><button role="tab" data-src="photo" data-t="photo"></button></div>
+<div id="p-motif" class="pair"><label class="f"><span data-t="motif"></span><select id="motif"></select></label><button id="more" data-t="seeAll"></button></div>
+<label id="p-text" class="f" hidden><span data-t="yourText"></span><input id="txt" type="text" maxlength="24"></label>
+<div id="p-photo" hidden style="display:grid;gap:12px"><label class="file"><b data-t="pick"></b><input class="sr" id="file" type="file" accept="image/*"></label><small data-t="private"></small>
+<label class="f" id="f-thr"><span data-t="fill"></span><input id="thr" type="range" min="5" max="95" value="50"></label>
+<label class="check" id="f-inv"><input id="inv" type="checkbox"><span data-t="invert"></span></label>
+<label class="f" id="f-col"><span><span data-t="colors"></span><output id="co"></output></span><input id="col" type="range" min="2" max="20" value="6"></label></div>
+<label class="f"><span><span data-t="width"></span><output id="wo"></output></span><input id="w" type="range" min="12" max="200" value="41"></label>
+<label class="check"><input id="brd" type="checkbox" checked><span data-t="border"></span></label>
+<div id="palbox" style="display:grid;gap:10px"><h2 data-t="palette"></h2><small data-t="palHelp"></small><div id="pal"></div><label class="check"><input id="pc" type="color" data-a="change"><span data-t="change"></span></label></div>
+<h2 data-t="sizeT"></h2>
+<div class="pair"><label class="f"><span data-t="mmw"></span><input id="mw" type="number" inputmode="decimal" min="0.5" max="100" step="0.1"></label><label class="f"><span data-t="mmh"></span><input id="mh" type="number" inputmode="decimal" min="0.5" max="100" step="0.1"></label></div>
+<p id="sum"></p><small data-t="gaugeHelp"></small>
+<div class="pair"><button id="png" data-t="save"></button><button id="copy" data-t="copy"></button></div>
+<p id="msg" role="status"></p>
+<h2 data-t="kit"></h2><p id="kit" style="margin:0"></p>
+<h2 data-t="before"></h2><p id="how" style="margin:0"></p>
+<h2 data-t="work"></h2><ol id="work"></ol>
+<p class="ok" id="proof"></p>
+<div id="gramsbox" class="pair"><label class="f"><span data-t="grams"></span><input id="gr" type="number" inputmode="decimal" min="0" max="1000" step="0.1"></label><p id="grout"></p></div>
+<details id="rows"><summary data-t="rows"></summary><p class="note" data-t="rowsHelp"></p><ol id="list"></ol></details>
+</section>
+</main>
+<section id="t-gallery" class="page wide" hidden><label class="f"><span data-t="craft"></span><select id="gcraft"></select></label><small data-t="galHelp"></small><div class="grid" id="gal"></div></section>
+<section id="t-models" class="page wide" hidden><div class="grid" id="mgal"></div><div id="model" hidden style="display:grid;gap:16px;max-width:760px"></div></section>
+<section id="t-count" class="page" hidden><div id="counters" style="display:grid;gap:16px"></div><button id="addc" class="main" data-t="addCounter"></button></section>
+<section id="t-projects" class="page" hidden><button id="newp" class="main" data-t="newProject"></button><div id="plist" style="display:grid;gap:12px"></div><small data-t="local"></small></section>
+<div class="ad" id="adBottom" data-t="ad"></div>
+<script src="patterns.js"></script>
+<script src="models.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
