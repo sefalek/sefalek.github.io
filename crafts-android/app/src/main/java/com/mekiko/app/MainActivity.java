@@ -301,6 +301,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String price(String id) { return shop.price(id); }
         @JavascriptInterface public void wantPrice(String id) { shop.want(id); }
         @JavascriptInterface public void buy(String id) { shop.buy(id); }
+        @JavascriptInterface public boolean review(String code) { return shop.review(code); }
         @JavascriptInterface public void showAdOptions() { runOnUiThread(() -> UserMessagingPlatform.showPrivacyOptionsForm(MainActivity.this, e -> { })); }
     }
 

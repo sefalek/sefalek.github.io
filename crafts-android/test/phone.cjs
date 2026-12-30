@@ -13,10 +13,11 @@ async function attach() {
 const js=code=>new Promise((yes,no)=>{ const n=++id; setTimeout(()=>no(new Error('no answer: '+code.slice(0,80))),30000); jobs.set(n,d=>{ const r=d.result; r?.exceptionDetails?no(new Error(r.exceptionDetails.exception?.description||'js')):yes(r?.result?.value); }); ws.send(JSON.stringify({id:n,method:'Runtime.evaluate',params:{expression:code,awaitPromise:true,returnByValue:true,userGesture:true}})); });
 const start=async()=>{ sh(`am start -W -n ${PKG}/.MainActivity`); await attach(); await until(()=>js(`document.readyState==='complete'&&!!window.CRAFTS&&document.querySelectorAll('#gal .tile').length`)); };
 const front=()=>sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"'), files=()=>/documentsui/i.test(front());
-const cards=()=>js(`(async()=>{CRAFTS.open('projects');document.querySelector('[data-mine=files]').click();await new Promise(r=>setTimeout(r,700));return document.querySelectorAll('#q-files .card').length})()`);
+const cards=()=>js(`(async()=>{CRAFTS.open('projects');document.querySelector('[data-mine=files]').click();for (let i=0;i<40&&!document.querySelector('#q-files input');i++) await new Promise(r=>setTimeout(r,250));await new Promise(r=>setTimeout(r,700));return document.querySelectorAll('#q-files .card').length})()`);
 (async()=>{
   try { adb('uninstall',PKG); } catch {} adb('install','-r',APK); sh('logcat -c'); await start();
   ok('page opens',await js(`document.querySelectorAll('#gal .tile').length`)===1040); ok('page ads hidden, real ones used',await js(`getComputedStyle(document.querySelector('#adTop')).display`)==='none');
+  ok('the menu is at the very bottom',await js(`Math.abs(document.querySelector('#nav').getBoundingClientRect().bottom-innerHeight)<1`),await js(`document.querySelector('#nav').getBoundingClientRect().bottom+' of '+innerHeight`));
   ok('the design is loaded',await js(`getComputedStyle(document.body).backgroundColor==='rgb(250, 247, 241)'&&document.fonts.load('20px Petrona').then(f=>f.length>0)`)); shot('start');
   await js(`(async()=>{await new Promise(r=>setTimeout(r,1500));return 1})()`); ok('pictures load',await js(`document.querySelectorAll('#t-home .pic.in').length>3&&!document.querySelector('.pic.err')`));
   const pdf=fs.readFileSync(D+'/recipe.pdf').toString('base64');

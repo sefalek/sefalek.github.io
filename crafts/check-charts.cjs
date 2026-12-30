@@ -12,7 +12,7 @@ const inPage=({lang,crafts,from,to,left,widths})=>{ // runs inside the app
   for (const craft of crafts) { const b=document.querySelector(`[data-c=${craft}]`); b.click();
     for (const width of widths||[41]) { $('w').value=width; $('w').dispatchEvent(new Event('input'));
     for (const key of [...$('motif').options].map(o=>o.value).slice(from,to)) { const m=$('motif'); m.value=key; m.dispatchEvent(new Event('change')); $('rows').dispatchEvent(new Event('toggle')); const s=store(), {w,h,c}=s.g, id=`${lang} ${craft} ${key} ${width}`; charts++;
-      const fail=t=>bad.push(id+': '+t), rows=[...document.querySelectorAll('#list button')].map(e=>[...e.childNodes].slice(1).map(n=>n.textContent).join(''));
+      const fail=t=>bad.push(id+': '+t), rows=[...document.querySelectorAll('#list button')].map(e=>e.lastChild.textContent);
       const made=new Array(w*h).fill(-1), diag=craft==='c2c', top=!['filet','tapestry','knit','c2c'].includes(craft); let prev=null;
       if (rows.length!==(diag?w+h-1:h)) fail('row total');
       rows.forEach((t,r)=>{ const said=[]; for (const q of t.split(', ')) { const [n,k]=q.split(' '); for (let i=0;i<+n;i++) said.push(k===filled?1:k===open?0:k.charCodeAt(0)-65); }

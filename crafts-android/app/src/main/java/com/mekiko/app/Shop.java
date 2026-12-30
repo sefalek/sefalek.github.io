@@ -1,5 +1,8 @@
 package com.mekiko.app;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
 import com.android.billingclient.api.BillingClient.BillingResponseCode;
@@ -15,8 +18,12 @@ import com.android.billingclient.api.QueryPurchasesParams;
 
 import org.json.JSONArray;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -38,6 +45,21 @@ class Shop {
             else say(c == BillingResponseCode.USER_CANCELED || c == BillingResponseCode.ERROR ? "buyFail" : "noPlay");
             if (c == BillingResponseCode.OK && list != null) for (Purchase p : list) if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) say("buyWait");
         }).build();
+    }
+
+    // The store's reviewers cannot buy anything, so one secret code opens everything. The app holds only its SHA-256 (reviewHash in
+    // keystore.properties). The hash is remembered, not a yes: a new code in a later version ends the old one.
+    private SharedPreferences prefs() { return app.getSharedPreferences("shop", Context.MODE_PRIVATE); }
+    private boolean reviewed() { String h = app.getString(R.string.review_hash); return !h.isEmpty() && h.equals(prefs().getString("review", "")); }
+    boolean review(String code) {
+        try {
+            StringBuilder h = new StringBuilder();
+            for (byte b : MessageDigest.getInstance("SHA-256").digest(code.trim().toUpperCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8))) h.append(String.format(Locale.ROOT, "%02x", b));
+            if (!h.toString().equals(app.getString(R.string.review_hash))) return false;
+            prefs().edit().putString("review", h.toString()).apply();
+            refresh();
+            return true;
+        } catch (NoSuchAlgorithmException e) { return false; }
     }
 
     void start() { started = true; refresh(); want("no_ads"); }
@@ -62,6 +84,7 @@ class Shop {
 
     /** Tells the page everything this Google account owns. When Play does not answer, nothing changes. */
     void refresh() {
+        if (started && reviewed()) { app.setAdFree(true); app.js("CRAFTS.playOwned(['all'])"); return; }
         if (started) connect(this::read, () -> { });
     }
     private void read() {

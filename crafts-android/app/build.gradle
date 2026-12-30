@@ -30,12 +30,14 @@ android {
         applicationId 'com.mekiko.app'
         minSdk 24
         targetSdk 36
-        versionCode 1
-        versionName '1.0'
+        versionCode 4
+        versionName '1.0.3'
         // Google's public test ids. Put the real AdMob ids in keystore.properties as adApp, adTop and adBottom before release.
         manifestPlaceholders = [adApp: keys.getProperty('adApp', 'ca-app-pub-3940256099942544~3347511713')]
         resValue 'string', 'ad_top', keys.getProperty('adTop', 'ca-app-pub-3940256099942544/9214589741')
         resValue 'string', 'ad_bottom', keys.getProperty('adBottom', 'ca-app-pub-3940256099942544/9214589741')
+        // SHA-256 of the store reviewers' code (Shop.java); empty = no code works
+        resValue 'string', 'review_hash', keys.getProperty('reviewHash', '')
     }
     signingConfigs { if (keyFile.exists()) release { storeFile rootProject.file(keys.storeFile); storePassword keys.storePassword; keyAlias keys.keyAlias; keyPassword keys.keyPassword } }
     buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.pro'; if (keyFile.exists()) signingConfig signingConfigs.release } }
@@ -46,4 +48,5 @@ dependencies {
     implementation 'com.android.billingclient:billing:9.2.1'
     implementation 'com.google.android.gms:play-services-ads:25.6.0'
     implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+    constraints { implementation('androidx.fragment:fragment:1.9.2') { because 'the ads and billing libraries still ask for 1.1.0, which Google Play reports as outdated' } }
 }
