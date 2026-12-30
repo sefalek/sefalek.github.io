@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Υπενθυμίσεις</string>
+    <string name="counter">Μετρητής σειρών</string>
+    <string name="old_web">Το «Android System WebView» σε αυτό το τηλέφωνο είναι πολύ παλιό για την εφαρμογή. Ενημερώστε το στο Google Play.</string>
+</resources>

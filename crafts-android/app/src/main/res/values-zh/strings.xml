@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">提醒</string>
+    <string name="counter">行数计数器</string>
+    <string name="old_web">这部手机上的“Android System WebView”版本太旧，无法运行本应用。请在Google Play中更新。</string>
+</resources>

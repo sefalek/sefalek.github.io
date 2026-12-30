@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Recordatorios</string>
+    <string name="counter">Contador de filas</string>
+    <string name="old_web">El componente «Android System WebView» de este teléfono es demasiado antiguo para la aplicación. Actualízalo en Google Play.</string>
+</resources>

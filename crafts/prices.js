@@ -1,0 +1,5 @@
+// Prices by country: [currency, one pattern, no ads]. In the phone app Google Play sends the real price; these are what to enter there.
+const PRICES={TR:['TRY',20,200],US:['USD',.49,4.99],CA:['CAD',.69,6.99],AU:['AUD',.79,7.99],GB:['GBP',.49,4.99],EU:['EUR',.49,4.99],CH:['CHF',.5,5],SE:['SEK',5,49],NO:['NOK',5,49],DK:['DKK',4,39],PL:['PLN',1.99,19.99],CZ:['CZK',12,119],HU:['HUF',190,1990],RO:['RON',1.99,19.99],UA:['UAH',15,149],RU:['RUB',39,399],SA:['SAR',1.99,18.99],AE:['AED',1.99,18.99],EG:['EGP',15,149],IN:['INR',29,299],ID:['IDR',5000,49000],VN:['VND',9000,99000],JP:['JPY',80,800],KR:['KRW',700,6900],CN:['CNY',3,30],TW:['TWD',15,150],BR:['BRL',1.99,19.99],MX:['MXN',9,89]};
+for (const c of ['DE','AT','FR','BE','ES','IT','NL','PT','GR','FI','IE','SK','SI','HR','BG','EE','LV','LT','LU','MT','CY']) PRICES[c]=PRICES.EU;
+// when the phone does not say the country
+const PRICE_OF={tr:'TR',en:'US',de:'EU',fr:'EU',es:'EU',it:'EU',nl:'EU',pt:'EU',el:'EU',fi:'EU',sk:'EU',hr:'EU',bg:'EU',sv:'SE',no:'NO',da:'DK',pl:'PL',cs:'CZ',hu:'HU',ro:'RO',uk:'UA',ru:'RU',ar:'SA',fa:'US',hi:'IN',id:'ID',vi:'VN',ja:'JP',ko:'KR',zh:'CN'};

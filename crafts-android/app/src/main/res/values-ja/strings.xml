@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">お知らせ</string>
+    <string name="counter">段数カウンター</string>
+    <string name="old_web">このスマートフォンの「Android System WebView」はこのアプリには古すぎます。Google Playで更新してください。</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">알림</string>
+    <string name="counter">단수 카운터</string>
+    <string name="old_web">이 휴대폰의 \"Android System WebView\"가 이 앱에는 너무 오래된 버전입니다. Google Play에서 업데이트하세요.</string>
+</resources>

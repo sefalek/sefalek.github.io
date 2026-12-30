@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Erinnerungen</string>
+    <string name="counter">Reihenzähler</string>
+    <string name="old_web">Das „Android System WebView“ auf diesem Handy ist zu alt für die App. Bitte aktualisiere es in Google Play.</string>
+</resources>

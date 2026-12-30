@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Påminnelser</string>
+    <string name="counter">Varvräknare</string>
+    <string name="old_web">”Android System WebView” på den här telefonen är för gammal för appen. Uppdatera den i Google Play.</string>
+</resources>

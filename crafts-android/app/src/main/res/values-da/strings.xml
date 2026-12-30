@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Påmindelser</string>
+    <string name="counter">Rækketæller</string>
+    <string name="old_web">“Android System WebView” på denne telefon er for gammel til appen. Opdater den i Google Play.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Напомняния</string>
+    <string name="counter">Брояч на редове</string>
+    <string name="old_web">„Android System WebView“ на този телефон е твърде стар за приложението. Моля, обновете го в Google Play.</string>
+</resources>

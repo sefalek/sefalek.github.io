@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Připomenutí</string>
+    <string name="counter">Počítadlo řad</string>
+    <string name="old_web">Součást „Android System WebView“ v tomto telefonu je pro aplikaci příliš stará. Aktualizujte ji prosím v Google Play.</string>
+</resources>

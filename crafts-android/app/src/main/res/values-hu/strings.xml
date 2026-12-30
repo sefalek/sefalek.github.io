@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Emlékeztetők</string>
+    <string name="counter">Sorszámláló</string>
+    <string name="old_web">Az „Android System WebView” ezen a telefonon túl régi az alkalmazáshoz. Frissítsd a Google Playen.</string>
+</resources>

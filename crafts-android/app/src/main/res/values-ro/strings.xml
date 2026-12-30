@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Mementouri</string>
+    <string name="counter">Contor de rânduri</string>
+    <string name="old_web">„Android System WebView” de pe acest telefon este prea vechi pentru aplicație. Actualizează-l în Google Play.</string>
+</resources>
